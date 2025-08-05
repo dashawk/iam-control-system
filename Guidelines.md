@@ -6,7 +6,7 @@ Create a simplified Identity and Access Management (IAM) system where:
 - Groups have roles
 - Roles define fine-grained permissions CRUD on modules
 - Users inherit permissions only via group memberships
-- A React frontend enables full CRUD for all IAM entities including Modules (ONLY REFERENCE GUIDE FOR THE BACKEND - DO NOT BUILD FRONTEND)
+- A React frontend enables full CRUD for all IAM entities including Modules
 
 # Technologies to Use
 
@@ -30,7 +30,7 @@ Create a simplified Identity and Access Management (IAM) system where:
 **##** Users
 
 - **Backend**: CRUD API (`GET/POST/PUT/DELETE`)
-- **Frontend**: (ONLY REFERENCE GUIDE FOR THE BACKEND - DO NOT BUILD FRONTEND)
+- **Frontend**:
   - Create/edit/delete users
   - View users and their group memberships
 
@@ -38,7 +38,7 @@ Create a simplified Identity and Access Management (IAM) system where:
 
 - **Backend**: CRUD API
 - POST /groups/:groupId/users – Assign users to group
-- **Frontend**: (ONLY REFERENCE GUIDE FOR THE BACKEND - DO NOT BUILD FRONTEND)
+- **Frontend**:
   - Create/edit/delete groups
   - View and assign users to groups
 
@@ -46,7 +46,7 @@ Create a simplified Identity and Access Management (IAM) system where:
 
 - **Backend**: CRUD API
 - POST /groups/:groupId/roles – Assign roles to groups
-- **Frontend**: (ONLY REFERENCE GUIDE FOR THE BACKEND - DO NOT BUILD FRONTEND)
+- **Frontend**:
   - Create/edit/delete roles
   - Assign roles to groups
 
@@ -54,7 +54,7 @@ Create a simplified Identity and Access Management (IAM) system where:
 
 - Modules define business areas like "Users", "Groups", "Assignments", etc.
 - **Backend**: CRUD API for modules
-- **Frontend**: (ONLY REFERENCE GUIDE FOR THE BACKEND - DO NOT BUILD FRONTEND)
+- **Frontend**:
   - Create/edit/delete modules
 
 ## Permissions
@@ -62,7 +62,7 @@ Create a simplified Identity and Access Management (IAM) system where:
 - Permissions represent actions on modules (`create, read, update, delete`)
 - **Backend**: CRUD API
 - `POST /roles/:roleId/permissions` – Assign permissions to a role
-- **Frontend**: (ONLY REFERENCE GUIDE FOR THE BACKEND - DO NOT BUILD FRONTEND)
+- **Frontend**:
   - Create/edit/delete permissions
   - Assign permissions to roles
 
