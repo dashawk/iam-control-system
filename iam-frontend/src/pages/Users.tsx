@@ -36,7 +36,10 @@ const Users: React.FC = () => {
       setLoading(true)
       const response = await apiService.getUsers()
       if (response.success && response.data) {
-        setUsers(response.data)
+        // Handle the nested structure: response.data.users
+        const responseData = response.data as User[] | { users: User[] }
+        const usersData = Array.isArray(responseData) ? responseData : responseData.users || []
+        setUsers(Array.isArray(usersData) ? usersData : [])
       } else {
         setError(response.message || 'Failed to fetch users')
       }
@@ -254,54 +257,58 @@ const Users: React.FC = () => {
               </tr>
             </thead>
             <tbody className="table-body">
-              {users.map(user => (
-                <tr key={user.id}>
-                  <td className="table-cell">
-                    <div className="flex items-center">
-                      <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center mr-3">
-                        <span className="text-white text-sm font-medium">
-                          {user.firstName[0]}
-                          {user.lastName[0]}
-                        </span>
-                      </div>
-                      <div>
-                        <div className="text-sm font-medium text-gray-900">
-                          {user.firstName} {user.lastName}
+              {Array.isArray(users) &&
+                users.map(user => (
+                  <tr key={user.id}>
+                    <td className="table-cell">
+                      <div className="flex items-center">
+                        <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center mr-3">
+                          <span className="text-white text-sm font-medium">
+                            {user.firstName[0]}
+                            {user.lastName[0]}
+                          </span>
+                        </div>
+                        <div>
+                          <div className="text-sm font-medium text-gray-900">
+                            {user.firstName} {user.lastName}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </td>
-                  <td className="table-cell">{user.username}</td>
-                  <td className="table-cell">{user.email}</td>
-                  <td className="table-cell">
-                    <span
-                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        user.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                      }`}
-                    >
-                      {user.isActive ? 'Active' : 'Inactive'}
-                    </span>
-                  </td>
-                  <td className="table-cell">{new Date(user.createdAt).toLocaleDateString()}</td>
-                  <td className="table-cell">
-                    <div className="flex space-x-2">
-                      {canUpdate && (
-                        <button
-                          onClick={() => handleOpenModal(user)}
-                          className="text-blue-600 hover:text-blue-900 text-sm"
-                        >
-                          Edit
-                        </button>
-                      )}
-                      {canDelete && (
-                        <button onClick={() => handleDelete(user)} className="text-red-600 hover:text-red-900 text-sm">
-                          Delete
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td className="table-cell">{user.username}</td>
+                    <td className="table-cell">{user.email}</td>
+                    <td className="table-cell">
+                      <span
+                        className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                          user.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                        }`}
+                      >
+                        {user.isActive ? 'Active' : 'Inactive'}
+                      </span>
+                    </td>
+                    <td className="table-cell">{new Date(user.createdAt).toLocaleDateString()}</td>
+                    <td className="table-cell">
+                      <div className="flex space-x-2">
+                        {canUpdate && (
+                          <button
+                            onClick={() => handleOpenModal(user)}
+                            className="text-blue-600 hover:text-blue-900 text-sm"
+                          >
+                            Edit
+                          </button>
+                        )}
+                        {canDelete && (
+                          <button
+                            onClick={() => handleDelete(user)}
+                            className="text-red-600 hover:text-red-900 text-sm"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
 

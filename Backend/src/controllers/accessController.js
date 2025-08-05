@@ -1,4 +1,4 @@
-import { getUserPermissions, simulateAction } from '../utils/permissionService.js';
+import { getUserPermissions, simulateAction } from '../utils/permissionService.js'
 
 /**
  * Get current user's inherited permissions
@@ -6,26 +6,32 @@ import { getUserPermissions, simulateAction } from '../utils/permissionService.j
  */
 const getMyPermissions = async (req, res) => {
   try {
-    const userId = req.user.id;
-    const permissions = await getUserPermissions(userId);
+    const userId = req.user.id
+    const permissions = await getUserPermissions(userId)
 
-    // Group permissions by module for better organization
+    // Group permissions by module
     const permissionsByModule = permissions.reduce((acc, permission) => {
-      const moduleName = permission.module.name;
+      const moduleName = permission.module.name
       if (!acc[moduleName]) {
         acc[moduleName] = {
           module: permission.module,
           permissions: []
-        };
+        }
       }
       acc[moduleName].permissions.push({
         id: permission.id,
         action: permission.action,
         description: permission.description,
         inheritedFrom: permission.inheritedFrom
-      });
-      return acc;
-    }, {});
+      })
+      return acc
+    }, {})
+
+    // Transform permissions to match frontend expectations
+    const transformedPermissions = permissions.map(permission => ({
+      module: permission.module.name,
+      action: permission.action
+    }))
 
     res.json({
       success: true,
@@ -37,18 +43,19 @@ const getMyPermissions = async (req, res) => {
         },
         totalPermissions: permissions.length,
         permissionsByModule,
-        allPermissions: permissions
+        allPermissions: permissions,
+        permissions: transformedPermissions
       }
-    });
+    })
   } catch (error) {
-    console.error('Get my permissions error:', error);
+    console.error('Get my permissions error:', error)
     res.status(500).json({
       success: false,
       message: 'Internal server error',
       error: process.env.NODE_ENV === 'development' ? error.message : undefined
-    });
+    })
   }
-};
+}
 
 /**
  * Simulate an action to test user's ability to perform it
@@ -57,8 +64,8 @@ const getMyPermissions = async (req, res) => {
  */
 const simulateUserAction = async (req, res) => {
   try {
-    const { module, action } = req.body;
-    const userId = req.user.id;
+    const { module, action } = req.body
+    const userId = req.user.id
 
     if (!module || !action) {
       return res.status(400).json({
@@ -68,31 +75,28 @@ const simulateUserAction = async (req, res) => {
           module: 'Users',
           action: 'create'
         }
-      });
+      })
     }
 
-    const simulation = await simulateAction(userId, module, action);
+    const simulation = await simulateAction(userId, module, action)
 
     res.json({
       success: true,
       data: {
         simulation,
-        message: simulation.hasPermission 
+        message: simulation.hasPermission
           ? `User can perform '${action}' on '${module}'`
           : `User cannot perform '${action}' on '${module}'`
       }
-    });
+    })
   } catch (error) {
-    console.error('Simulate action error:', error);
+    console.error('Simulate action error:', error)
     res.status(500).json({
       success: false,
       message: 'Internal server error',
       error: process.env.NODE_ENV === 'development' ? error.message : undefined
-    });
+    })
   }
-};
+}
 
-export { 
-  getMyPermissions,
-  simulateUserAction,
- };
+export { getMyPermissions, simulateUserAction }

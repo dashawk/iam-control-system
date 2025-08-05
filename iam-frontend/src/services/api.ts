@@ -175,8 +175,8 @@ class ApiService {
   }
 
   // Permission endpoints
-  async getPermissions(): Promise<ApiResponse<Permission[]>> {
-    const response: AxiosResponse<ApiResponse<Permission[]>> = await this.api.get('/permissions')
+  async getPermissions(): Promise<PermissionsResponse> {
+    const response: AxiosResponse<PermissionsResponse> = await this.api.get('/permissions')
     return response.data
   }
 
@@ -216,8 +216,8 @@ class ApiService {
     return response.data
   }
 
-  async simulateAction(permissionCheck: PermissionCheck): Promise<ApiResponse<{ allowed: boolean }>> {
-    const response: AxiosResponse<ApiResponse<{ allowed: boolean }>> = await this.api.post(
+  async simulateAction(permissionCheck: PermissionCheck): Promise<ApiResponse<SimulationResponse>> {
+    const response: AxiosResponse<ApiResponse<SimulationResponse>> = await this.api.post(
       '/simulate-action',
       permissionCheck
     )

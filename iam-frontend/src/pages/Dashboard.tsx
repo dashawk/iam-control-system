@@ -10,6 +10,12 @@ const Dashboard: React.FC = () => {
     action: ''
   })
   const [isSimulating, setIsSimulating] = useState(false)
+  const [quickTestResults, setQuickTestResults] = useState<Record<string, { allowed: boolean; message: string }>>({})
+  const [isQuickTesting, setIsQuickTesting] = useState<Record<string, boolean>>({})
+
+  // Predefined modules and actions for quick testing
+  const predefinedModules = ['Users', 'Groups', 'Roles', 'Modules', 'Permissions', 'Reports']
+  const predefinedActions = ['create', 'read', 'update', 'delete']
 
   const handleSimulateAction = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -25,10 +31,11 @@ const Dashboard: React.FC = () => {
     setIsSimulating(true)
     try {
       const response = await apiService.simulateAction(simulationForm)
-      if (response.success && response.data) {
+      if (response.success && response.data && response.data.simulation) {
+        const hasPermission = response.data.simulation.hasPermission
         setSimulationResult({
-          allowed: response.data.allowed,
-          message: response.data.allowed
+          allowed: hasPermission,
+          message: hasPermission
             ? `✅ Access granted for ${simulationForm.action} on ${simulationForm.module}`
             : `❌ Access denied for ${simulationForm.action} on ${simulationForm.module}`
         })
@@ -52,12 +59,109 @@ const Dashboard: React.FC = () => {
     }
   }
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleQuickTest = async (module: string, action: string) => {
+    const testKey = `${module}-${action}`
+    setIsQuickTesting(prev => ({ ...prev, [testKey]: true }))
+
+    try {
+      const response = await apiService.simulateAction({ module, action })
+      if (response.success && response.data && response.data.simulation) {
+        const hasPermission = response.data.simulation.hasPermission
+        setQuickTestResults(prev => ({
+          ...prev,
+          [testKey]: {
+            allowed: hasPermission,
+            message: hasPermission ? `✅ Access granted` : `❌ Access denied`
+          }
+        }))
+      } else {
+        setQuickTestResults(prev => ({
+          ...prev,
+          [testKey]: {
+            allowed: false,
+            message: 'Failed to test'
+          }
+        }))
+      }
+    } catch {
+      setQuickTestResults(prev => ({
+        ...prev,
+        [testKey]: {
+          allowed: false,
+          message: 'Error testing'
+        }
+      }))
+    } finally {
+      setIsQuickTesting(prev => ({ ...prev, [testKey]: false }))
+    }
+  }
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target
     setSimulationForm(prev => ({
       ...prev,
       [name]: value
     }))
+  }
+
+  const clearAllResults = () => {
+    setQuickTestResults({})
+    setSimulationResult(null)
+  }
+
+  const testAllPermissions = async () => {
+    const allTests = []
+    for (const module of predefinedModules) {
+      for (const action of predefinedActions) {
+        allTests.push({ module, action })
+      }
+    }
+
+    // Set all as loading
+    const loadingState = allTests.reduce((acc, { module, action }) => {
+      acc[`${module}-${action}`] = true
+      return acc
+    }, {} as Record<string, boolean>)
+    setIsQuickTesting(loadingState)
+
+    // Test all permissions concurrently
+    const results = await Promise.allSettled(
+      allTests.map(async ({ module, action }) => {
+        try {
+          const response = await apiService.simulateAction({ module, action })
+          const hasPermission =
+            response.success && response.data && response.data.simulation
+              ? response.data.simulation.hasPermission
+              : false
+          return {
+            key: `${module}-${action}`,
+            result: {
+              allowed: hasPermission,
+              message: hasPermission ? '✅ Access granted' : '❌ Access denied'
+            }
+          }
+        } catch {
+          return {
+            key: `${module}-${action}`,
+            result: {
+              allowed: false,
+              message: 'Error testing'
+            }
+          }
+        }
+      })
+    )
+
+    // Update results
+    const newResults = results.reduce((acc, result) => {
+      if (result.status === 'fulfilled') {
+        acc[result.value.key] = result.value.result
+      }
+      return acc
+    }, {} as Record<string, { allowed: boolean; message: string }>)
+
+    setQuickTestResults(newResults)
+    setIsQuickTesting({})
   }
 
   return (
@@ -136,42 +240,58 @@ const Dashboard: React.FC = () => {
 
           {/* Permission Simulation */}
           <div className="bg-white shadow rounded-lg p-6">
-            <h2 className="text-lg font-medium text-gray-900 mb-4">Test Permission Access</h2>
-            <p className="text-sm text-gray-600 mb-4">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-medium text-gray-900">Test Permission Access</h2>
+              <button onClick={clearAllResults} className="text-sm text-gray-500 hover:text-gray-700 underline">
+                Clear Results
+              </button>
+            </div>
+            <p className="text-sm text-gray-600 mb-6">
               Use this tool to test if you have access to perform specific actions on modules.
             </p>
 
-            <form onSubmit={handleSimulateAction} className="space-y-4">
+            {/* Custom Permission Test Form */}
+            <form onSubmit={handleSimulateAction} className="space-y-4 mb-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="module" className="form-label">
                     Module
                   </label>
-                  <input
-                    type="text"
+                  <select
                     id="module"
                     name="module"
                     className="form-input"
-                    placeholder="e.g., Users, Groups, Roles"
                     value={simulationForm.module}
                     onChange={handleInputChange}
                     required
-                  />
+                  >
+                    <option value="">Select a module</option>
+                    {predefinedModules.map(module => (
+                      <option key={module} value={module}>
+                        {module}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label htmlFor="action" className="form-label">
                     Action
                   </label>
-                  <input
-                    type="text"
+                  <select
                     id="action"
                     name="action"
                     className="form-input"
-                    placeholder="e.g., create, read, update, delete"
                     value={simulationForm.action}
                     onChange={handleInputChange}
                     required
-                  />
+                  >
+                    <option value="">Select an action</option>
+                    {predefinedActions.map(action => (
+                      <option key={action} value={action}>
+                        {action.charAt(0).toUpperCase() + action.slice(1)}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
@@ -186,7 +306,7 @@ const Dashboard: React.FC = () => {
 
             {simulationResult && (
               <div
-                className={`mt-4 p-4 rounded-md ${
+                className={`mb-6 p-4 rounded-md ${
                   simulationResult.allowed ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'
                 }`}
               >
@@ -195,6 +315,83 @@ const Dashboard: React.FC = () => {
                 </p>
               </div>
             )}
+
+            {/* Quick Permission Tests */}
+            <div className="border-t pt-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-md font-medium text-gray-900">Quick Permission Tests</h3>
+                <button
+                  onClick={testAllPermissions}
+                  disabled={Object.values(isQuickTesting).some(Boolean)}
+                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+                >
+                  {Object.values(isQuickTesting).some(Boolean) ? 'Testing All...' : 'Test All Permissions'}
+                </button>
+              </div>
+              <p className="text-sm text-gray-600 mb-4">
+                Click any button below to quickly test common permission combinations, or use "Test All" to check
+                everything at once.
+              </p>
+
+              <div className="space-y-4">
+                {predefinedModules.map(module => (
+                  <div key={module} className="bg-gray-50 rounded-lg p-4">
+                    <h4 className="text-sm font-medium text-gray-900 mb-3 flex items-center">
+                      <span className="mr-2">📦</span>
+                      {module} Module
+                    </h4>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                      {predefinedActions.map(action => {
+                        const testKey = `${module}-${action}`
+                        const result = quickTestResults[testKey]
+                        const isLoading = isQuickTesting[testKey]
+
+                        return (
+                          <button
+                            key={action}
+                            onClick={() => handleQuickTest(module, action)}
+                            disabled={isLoading}
+                            className={`px-3 py-2 text-xs font-medium rounded-md transition-colors duration-200 ${
+                              result
+                                ? result.allowed
+                                  ? 'bg-green-100 text-green-800 border border-green-200'
+                                  : 'bg-red-100 text-red-800 border border-red-200'
+                                : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+                            } disabled:opacity-50 disabled:cursor-not-allowed`}
+                          >
+                            {isLoading ? (
+                              <span className="flex items-center">
+                                <svg className="animate-spin -ml-1 mr-1 h-3 w-3" fill="none" viewBox="0 0 24 24">
+                                  <circle
+                                    className="opacity-25"
+                                    cx="12"
+                                    cy="12"
+                                    r="10"
+                                    stroke="currentColor"
+                                    strokeWidth="4"
+                                  ></circle>
+                                  <path
+                                    className="opacity-75"
+                                    fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                  ></path>
+                                </svg>
+                                ...
+                              </span>
+                            ) : (
+                              <>
+                                {result && (result.allowed ? '✅ ' : '❌ ')}
+                                {action.charAt(0).toUpperCase() + action.slice(1)}
+                              </>
+                            )}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
@@ -248,6 +445,53 @@ const Dashboard: React.FC = () => {
               </div>
             </div>
           </div>
+
+          {/* Test Results Summary */}
+          {Object.keys(quickTestResults).length > 0 && (
+            <div className="bg-white shadow rounded-lg p-6">
+              <h3 className="text-lg font-medium text-gray-900 mb-4">Test Results Summary</h3>
+              {/* <div className="space-y-3">
+                {Object.entries(quickTestResults).map(([testKey, result]) => {
+                  const [module, action] = testKey.split('-')
+                  return (
+                    <div
+                      key={testKey}
+                      className={`flex items-center justify-between p-3 rounded-md ${
+                        result.allowed ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'
+                      }`}
+                    >
+                      <div className="flex items-center">
+                        <span className="text-sm font-medium text-gray-900">
+                          {action.charAt(0).toUpperCase() + action.slice(1)} {module}
+                        </span>
+                      </div>
+                      <span className={`text-sm ${result.allowed ? 'text-green-700' : 'text-red-700'}`}>
+                        {result.allowed ? '✅ Allowed' : '❌ Denied'}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div> */}
+
+              {/* Summary Stats */}
+              <div className="mt-4 pt-4 border-t border-gray-200">
+                <div className="grid grid-cols-2 gap-4 text-center">
+                  <div className="bg-green-50 rounded-lg p-3">
+                    <div className="text-lg font-bold text-green-700">
+                      {Object.values(quickTestResults).filter(r => r.allowed).length}
+                    </div>
+                    <div className="text-xs text-green-600">Allowed</div>
+                  </div>
+                  <div className="bg-red-50 rounded-lg p-3">
+                    <div className="text-lg font-bold text-red-700">
+                      {Object.values(quickTestResults).filter(r => !r.allowed).length}
+                    </div>
+                    <div className="text-xs text-red-600">Denied</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

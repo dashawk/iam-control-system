@@ -41,6 +41,22 @@ const seedDatabase = async () => {
           name: 'Reports',
           description: 'System reports and analytics'
         }
+      }),
+      prisma.module.upsert({
+        where: { name: 'Modules' },
+        update: {},
+        create: {
+          name: 'Modules',
+          description: 'Module definition and management'
+        }
+      }),
+      prisma.module.upsert({
+        where: { name: 'Permissions' },
+        update: {},
+        create: {
+          name: 'Permissions',
+          description: 'Permission definition and management'
+        }
       })
     ])
 

@@ -38,7 +38,10 @@ const Groups: React.FC = () => {
       setLoading(true)
       const response = await apiService.getGroups()
       if (response.success && response.data) {
-        setGroups(response.data)
+        // Handle the nested structure: response.data.groups
+        const responseData = response.data as Group[] | { groups: Group[] }
+        const groupsData = Array.isArray(responseData) ? responseData : responseData.groups || []
+        setGroups(Array.isArray(groupsData) ? groupsData : [])
       } else {
         setError(response.message || 'Failed to fetch groups')
       }
@@ -57,7 +60,10 @@ const Groups: React.FC = () => {
     try {
       const response = await apiService.getUsers()
       if (response.success && response.data) {
-        setUsers(response.data)
+        // Handle the nested structure: response.data.users
+        const responseData = response.data as User[] | { users: User[] }
+        const usersData = Array.isArray(responseData) ? responseData : responseData.users || []
+        setUsers(Array.isArray(usersData) ? usersData : [])
       }
     } catch (err: unknown) {
       console.error('Failed to fetch users:', err)
@@ -299,73 +305,77 @@ const Groups: React.FC = () => {
               </tr>
             </thead>
             <tbody className="table-body">
-              {groups.map(group => (
-                <tr key={group.id}>
-                  <td className="table-cell">
-                    <div className="flex items-center">
-                      <div className="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center mr-3">
-                        <span className="text-white text-sm font-medium">{group.name[0].toUpperCase()}</span>
-                      </div>
-                      <div>
-                        <div className="text-sm font-medium text-gray-900">{group.name}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="table-cell">
-                    <div className="text-sm text-gray-900 max-w-xs truncate">{group.description}</div>
-                  </td>
-                  <td className="table-cell">
-                    <div className="flex items-center space-x-2">
-                      <span className="text-sm text-gray-900">{group.users?.length || 0} users</span>
-                      {group.users && group.users.length > 0 && (
-                        <div className="flex -space-x-1">
-                          {group.users.slice(0, 3).map(user => (
-                            <div
-                              key={user.id}
-                              className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center border-2 border-white"
-                              title={`${user.firstName} ${user.lastName}`}
-                            >
-                              <span className="text-white text-xs font-medium">
-                                {user.firstName[0]}
-                                {user.lastName[0]}
-                              </span>
-                            </div>
-                          ))}
-                          {group.users.length > 3 && (
-                            <div className="w-6 h-6 bg-gray-500 rounded-full flex items-center justify-center border-2 border-white">
-                              <span className="text-white text-xs font-medium">+{group.users.length - 3}</span>
-                            </div>
-                          )}
+              {Array.isArray(groups) &&
+                groups.map(group => (
+                  <tr key={group.id}>
+                    <td className="table-cell">
+                      <div className="flex items-center">
+                        <div className="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center mr-3">
+                          <span className="text-white text-sm font-medium">{group.name[0].toUpperCase()}</span>
                         </div>
-                      )}
-                    </div>
-                  </td>
-                  <td className="table-cell">{new Date(group.createdAt).toLocaleDateString()}</td>
-                  <td className="table-cell">
-                    <div className="flex space-x-2">
-                      <button
-                        onClick={() => handleOpenUserModal(group)}
-                        className="text-green-600 hover:text-green-900 text-sm"
-                      >
-                        Manage Users
-                      </button>
-                      {canUpdate && (
+                        <div>
+                          <div className="text-sm font-medium text-gray-900">{group.name}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="table-cell">
+                      <div className="text-sm text-gray-900 max-w-xs truncate">{group.description}</div>
+                    </td>
+                    <td className="table-cell">
+                      <div className="flex items-center space-x-2">
+                        <span className="text-sm text-gray-900">{group.users?.length || 0} users</span>
+                        {group.users && group.users.length > 0 && (
+                          <div className="flex -space-x-1">
+                            {group.users.slice(0, 3).map(user => (
+                              <div
+                                key={user.id}
+                                className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center border-2 border-white"
+                                title={`${user.firstName} ${user.lastName}`}
+                              >
+                                <span className="text-white text-xs font-medium">
+                                  {user.firstName[0]}
+                                  {user.lastName[0]}
+                                </span>
+                              </div>
+                            ))}
+                            {group.users.length > 3 && (
+                              <div className="w-6 h-6 bg-gray-500 rounded-full flex items-center justify-center border-2 border-white">
+                                <span className="text-white text-xs font-medium">+{group.users.length - 3}</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                    <td className="table-cell">{new Date(group.createdAt).toLocaleDateString()}</td>
+                    <td className="table-cell">
+                      <div className="flex space-x-2">
                         <button
-                          onClick={() => handleOpenModal(group)}
-                          className="text-blue-600 hover:text-blue-900 text-sm"
+                          onClick={() => handleOpenUserModal(group)}
+                          className="text-green-600 hover:text-green-900 text-sm"
                         >
-                          Edit
+                          Manage Users
                         </button>
-                      )}
-                      {canDelete && (
-                        <button onClick={() => handleDelete(group)} className="text-red-600 hover:text-red-900 text-sm">
-                          Delete
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                        {canUpdate && (
+                          <button
+                            onClick={() => handleOpenModal(group)}
+                            className="text-blue-600 hover:text-blue-900 text-sm"
+                          >
+                            Edit
+                          </button>
+                        )}
+                        {canDelete && (
+                          <button
+                            onClick={() => handleDelete(group)}
+                            className="text-red-600 hover:text-red-900 text-sm"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
 
@@ -491,32 +501,33 @@ const Groups: React.FC = () => {
           <div>
             <h4 className="text-sm font-medium text-gray-900 mb-2">Available Users</h4>
             <div className="space-y-2 max-h-64 overflow-y-auto border border-gray-200 rounded p-2">
-              {users.map(user => (
-                <label key={user.id} className="flex items-center p-2 hover:bg-gray-50 rounded cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={selectedUserIds.includes(user.id)}
-                    onChange={() => handleUserSelection(user.id)}
-                    className="mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                  />
-                  <div className="flex items-center">
-                    <div className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center mr-2">
-                      <span className="text-white text-xs font-medium">
-                        {user.firstName[0]}
-                        {user.lastName[0]}
-                      </span>
-                    </div>
-                    <div>
-                      <div className="text-sm font-medium text-gray-900">
-                        {user.firstName} {user.lastName}
+              {Array.isArray(users) &&
+                users.map(user => (
+                  <label key={user.id} className="flex items-center p-2 hover:bg-gray-50 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={selectedUserIds.includes(user.id)}
+                      onChange={() => handleUserSelection(user.id)}
+                      className="mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                    />
+                    <div className="flex items-center">
+                      <div className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center mr-2">
+                        <span className="text-white text-xs font-medium">
+                          {user.firstName[0]}
+                          {user.lastName[0]}
+                        </span>
                       </div>
-                      <div className="text-xs text-gray-500">
-                        {user.username} • {user.email}
+                      <div>
+                        <div className="text-sm font-medium text-gray-900">
+                          {user.firstName} {user.lastName}
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          {user.username} • {user.email}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </label>
-              ))}
+                  </label>
+                ))}
             </div>
           </div>
 

@@ -33,7 +33,10 @@ const Modules: React.FC = () => {
       setLoading(true)
       const response = await apiService.getModules()
       if (response.success && response.data) {
-        setModules(response.data)
+        // Handle the nested structure: response.data.modules
+        const responseData = response.data as Module[] | { modules: Module[] }
+        const modulesData = Array.isArray(responseData) ? responseData : responseData.modules || []
+        setModules(Array.isArray(modulesData) ? modulesData : [])
       } else {
         setError(response.message || 'Failed to fetch modules')
       }
@@ -213,47 +216,48 @@ const Modules: React.FC = () => {
               </tr>
             </thead>
             <tbody className="table-body">
-              {modules.map(module => (
-                <tr key={module.id}>
-                  <td className="table-cell">
-                    <div className="flex items-center">
-                      <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center mr-3">
-                        <span className="text-white text-sm font-medium">{module.name[0].toUpperCase()}</span>
+              {Array.isArray(modules) &&
+                modules.map(module => (
+                  <tr key={module.id}>
+                    <td className="table-cell">
+                      <div className="flex items-center">
+                        <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center mr-3">
+                          <span className="text-white text-sm font-medium">{module.name[0].toUpperCase()}</span>
+                        </div>
+                        <div>
+                          <div className="text-sm font-medium text-gray-900">{module.name}</div>
+                        </div>
                       </div>
-                      <div>
-                        <div className="text-sm font-medium text-gray-900">{module.name}</div>
+                    </td>
+                    <td className="table-cell">
+                      <div className="text-sm text-gray-900 max-w-xs truncate">{module.description}</div>
+                    </td>
+                    <td className="table-cell">
+                      <span className="text-sm text-gray-900">{module.permissions?.length || 0} permissions</span>
+                    </td>
+                    <td className="table-cell">{new Date(module.createdAt).toLocaleDateString()}</td>
+                    <td className="table-cell">
+                      <div className="flex space-x-2">
+                        {canUpdate && (
+                          <button
+                            onClick={() => handleOpenModal(module)}
+                            className="text-blue-600 hover:text-blue-900 text-sm"
+                          >
+                            Edit
+                          </button>
+                        )}
+                        {canDelete && (
+                          <button
+                            onClick={() => handleDelete(module)}
+                            className="text-red-600 hover:text-red-900 text-sm"
+                          >
+                            Delete
+                          </button>
+                        )}
                       </div>
-                    </div>
-                  </td>
-                  <td className="table-cell">
-                    <div className="text-sm text-gray-900 max-w-xs truncate">{module.description}</div>
-                  </td>
-                  <td className="table-cell">
-                    <span className="text-sm text-gray-900">{module.permissions?.length || 0} permissions</span>
-                  </td>
-                  <td className="table-cell">{new Date(module.createdAt).toLocaleDateString()}</td>
-                  <td className="table-cell">
-                    <div className="flex space-x-2">
-                      {canUpdate && (
-                        <button
-                          onClick={() => handleOpenModal(module)}
-                          className="text-blue-600 hover:text-blue-900 text-sm"
-                        >
-                          Edit
-                        </button>
-                      )}
-                      {canDelete && (
-                        <button
-                          onClick={() => handleDelete(module)}
-                          className="text-red-600 hover:text-red-900 text-sm"
-                        >
-                          Delete
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
 

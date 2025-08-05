@@ -60,6 +60,17 @@ declare global {
     permissions?: Permission[]
   }
 
+  interface RolePermission {
+    assignedAt: string
+    assignedBy: string
+    id: string
+    permissionId: string
+    role: {
+      id: string
+      name: string
+    }
+  }
+
   interface CreateRoleRequest {
     name: string
     description: string
@@ -94,11 +105,18 @@ declare global {
   interface Permission {
     id: string
     action: string
-    moduleId: string
-    module?: Module
+    description: string
+    module?: ModulePermission
+    rolePermissions: RolePermission[]
+    isActive: boolean
     createdAt: string
     updatedAt: string
-    roles?: Role[]
+  }
+
+  interface ModulePermission {
+    id: string
+    name: string
+    description: string
   }
 
   interface CreatePermissionRequest {
@@ -154,6 +172,20 @@ declare global {
     }
   }
 
+  interface PermissionsResponse {
+    success: boolean
+    message: string
+    data: {
+      permissions: Permission[]
+      pagination: {
+        page: number
+        limit: number
+        total: number
+        pages: number
+      }
+    }
+  }
+
   // Permission check types
   interface PermissionCheck {
     module: string
@@ -165,6 +197,40 @@ declare global {
       module: string
       action: string
     }>
+  }
+
+  interface SimulationResult {
+    hasPermission: boolean
+    action: string
+    module: string
+    user: User
+    groups: Group[]
+    roles: Role[]
+    allPermissions: Array<{
+      id: string
+      action: string
+      description: string
+      module: Module
+      inheritedFrom?: {
+        group: string
+        role: string
+      }
+    }>
+    relevantPermissions: Array<{
+      id: string
+      action: string
+      description: string
+      module: Module
+      inheritedFrom?: {
+        group: string
+        role: string
+      }
+    }>
+  }
+
+  interface SimulationResponse {
+    simulation: SimulationResult
+    message: string
   }
 
   // Assignment types

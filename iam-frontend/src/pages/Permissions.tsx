@@ -41,8 +41,9 @@ const Permissions: React.FC = () => {
     try {
       setLoading(true)
       const response = await apiService.getPermissions()
-      if (response.success && response.data) {
-        setPermissions(response.data)
+      console.log(response.data)
+      if (response.success && response.data && response.data.permissions) {
+        setPermissions(response.data.permissions)
       } else {
         setError(response.message || 'Failed to fetch permissions')
       }
@@ -61,7 +62,10 @@ const Permissions: React.FC = () => {
     try {
       const response = await apiService.getModules()
       if (response.success && response.data) {
-        setModules(response.data)
+        // Handle the nested structure: response.data.modules
+        const responseData = response.data as Module[] | { modules: Module[] }
+        const modulesData = Array.isArray(responseData) ? responseData : responseData.modules || []
+        setModules(Array.isArray(modulesData) ? modulesData : [])
       }
     } catch (err: unknown) {
       console.error('Failed to fetch modules:', err)
@@ -72,7 +76,10 @@ const Permissions: React.FC = () => {
     try {
       const response = await apiService.getRoles()
       if (response.success && response.data) {
-        setRoles(response.data)
+        // Handle the nested structure: response.data.roles
+        const responseData = response.data as Role[] | { roles: Role[] }
+        const rolesData = Array.isArray(responseData) ? responseData : responseData.roles || []
+        setRoles(Array.isArray(rolesData) ? rolesData : [])
       }
     } catch (err: unknown) {
       console.error('Failed to fetch roles:', err)
@@ -84,7 +91,7 @@ const Permissions: React.FC = () => {
       setEditingPermission(permission)
       setFormData({
         action: permission.action,
-        moduleId: permission.moduleId
+        moduleId: permission.module?.id || ''
       })
     } else {
       setEditingPermission(null)
@@ -110,7 +117,7 @@ const Permissions: React.FC = () => {
   const handleOpenRoleModal = (permission: Permission) => {
     setSelectedPermission(permission)
     // Pre-select roles that already have this permission
-    const permissionRoleIds = permission.roles?.map((role: Role) => role.id) || []
+    const permissionRoleIds = permission.rolePermissions?.map((role: RolePermission) => role.role.id) || []
     setSelectedRoleIds(permissionRoleIds)
     setIsRoleModalOpen(true)
   }
@@ -239,7 +246,7 @@ const Permissions: React.FC = () => {
       }
 
       // Remove permission from roles that are no longer selected
-      const currentRoleIds = selectedPermission.roles?.map((r: Role) => r.id) || []
+      const currentRoleIds = selectedPermission.rolePermissions?.map((r: RolePermission) => r.role.id) || []
       const rolesToRemoveFrom = currentRoleIds.filter((id: string) => !selectedRoleIds.includes(id))
 
       for (const roleId of rolesToRemoveFrom) {
@@ -324,80 +331,85 @@ const Permissions: React.FC = () => {
               </tr>
             </thead>
             <tbody className="table-body">
-              {permissions.map((permission: Permission) => (
-                <tr key={permission.id}>
-                  <td className="table-cell">
-                    <div className="flex items-center">
-                      <div className="w-8 h-8 bg-orange-600 rounded-full flex items-center justify-center mr-3">
-                        <span className="text-white text-sm font-medium">{permission.action[0].toUpperCase()}</span>
-                      </div>
-                      <div>
-                        <div className="text-sm font-medium text-gray-900 capitalize">{permission.action}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="table-cell">
-                    <div className="flex items-center">
-                      <div className="w-6 h-6 bg-green-600 rounded-full flex items-center justify-center mr-2">
-                        <span className="text-white text-xs font-medium">
-                          {permission.module?.name[0].toUpperCase()}
-                        </span>
-                      </div>
-                      <span className="text-sm text-gray-900">{permission.module?.name}</span>
-                    </div>
-                  </td>
-                  <td className="table-cell">
-                    <div className="flex items-center space-x-2">
-                      <span className="text-sm text-gray-900">{permission.roles?.length || 0} roles</span>
-                      {permission.roles && permission.roles.length > 0 && (
-                        <div className="flex -space-x-1">
-                          {permission.roles.slice(0, 3).map((role: Role) => (
-                            <div
-                              key={role.id}
-                              className="w-6 h-6 bg-indigo-500 rounded-full flex items-center justify-center border-2 border-white"
-                              title={role.name}
-                            >
-                              <span className="text-white text-xs font-medium">{role.name[0].toUpperCase()}</span>
-                            </div>
-                          ))}
-                          {permission.roles.length > 3 && (
-                            <div className="w-6 h-6 bg-gray-500 rounded-full flex items-center justify-center border-2 border-white">
-                              <span className="text-white text-xs font-medium">+{permission.roles.length - 3}</span>
-                            </div>
-                          )}
+              {Array.isArray(permissions) &&
+                permissions.map((permission: Permission) => (
+                  <tr key={permission.id}>
+                    <td className="table-cell">
+                      <div className="flex items-center">
+                        <div className="w-8 h-8 bg-orange-600 rounded-full flex items-center justify-center mr-3">
+                          <span className="text-white text-sm font-medium">{permission.action[0].toUpperCase()}</span>
                         </div>
-                      )}
-                    </div>
-                  </td>
-                  <td className="table-cell">{new Date(permission.createdAt).toLocaleDateString()}</td>
-                  <td className="table-cell">
-                    <div className="flex space-x-2">
-                      <button
-                        onClick={() => handleOpenRoleModal(permission)}
-                        className="text-green-600 hover:text-green-900 text-sm"
-                      >
-                        Manage Roles
-                      </button>
-                      {canUpdate && (
+                        <div>
+                          <div className="text-sm font-medium text-gray-900 capitalize">{permission.action}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="table-cell">
+                      <div className="flex items-center">
+                        <div className="w-6 h-6 bg-green-600 rounded-full flex items-center justify-center mr-2">
+                          <span className="text-white text-xs font-medium">
+                            {permission.module?.name[0].toUpperCase()}
+                          </span>
+                        </div>
+                        <span className="text-sm text-gray-900">{permission.module?.name}</span>
+                      </div>
+                    </td>
+                    <td className="table-cell">
+                      <div className="flex items-center space-x-2">
+                        <span className="text-sm text-gray-900">{permission.rolePermissions?.length || 0} roles</span>
+                        {permission.rolePermissions && permission.rolePermissions.length > 0 && (
+                          <div className="flex -space-x-1">
+                            {permission.rolePermissions.slice(0, 3).map((role: RolePermission) => (
+                              <div
+                                key={role.role.id}
+                                className="w-6 h-6 bg-indigo-500 rounded-full flex items-center justify-center border-2 border-white"
+                                title={role.role.name}
+                              >
+                                <span className="text-white text-xs font-medium">
+                                  {role.role.name[0].toUpperCase()}
+                                </span>
+                              </div>
+                            ))}
+                            {permission.rolePermissions.length > 3 && (
+                              <div className="w-6 h-6 bg-gray-500 rounded-full flex items-center justify-center border-2 border-white">
+                                <span className="text-white text-xs font-medium">
+                                  +{permission.rolePermissions.length - 3}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                    <td className="table-cell">{new Date(permission.createdAt).toLocaleDateString()}</td>
+                    <td className="table-cell">
+                      <div className="flex space-x-2">
                         <button
-                          onClick={() => handleOpenModal(permission)}
-                          className="text-blue-600 hover:text-blue-900 text-sm"
+                          onClick={() => handleOpenRoleModal(permission)}
+                          className="text-green-600 hover:text-green-900 text-sm"
                         >
-                          Edit
+                          Manage Roles
                         </button>
-                      )}
-                      {canDelete && (
-                        <button
-                          onClick={() => handleDelete(permission)}
-                          className="text-red-600 hover:text-red-900 text-sm"
-                        >
-                          Delete
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                        {canUpdate && (
+                          <button
+                            onClick={() => handleOpenModal(permission)}
+                            className="text-blue-600 hover:text-blue-900 text-sm"
+                          >
+                            Edit
+                          </button>
+                        )}
+                        {canDelete && (
+                          <button
+                            onClick={() => handleDelete(permission)}
+                            className="text-red-600 hover:text-red-900 text-sm"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
 
@@ -432,11 +444,12 @@ const Permissions: React.FC = () => {
               required
             >
               <option value="">Select a module</option>
-              {modules.map((module: Module) => (
-                <option key={module.id} value={module.id}>
-                  {module.name}
-                </option>
-              ))}
+              {Array.isArray(modules) &&
+                modules.map((module: Module) => (
+                  <option key={module.id} value={module.id}>
+                    {module.name}
+                  </option>
+                ))}
             </select>
             {formErrors.moduleId && <p className="mt-1 text-sm text-red-600">{formErrors.moduleId}</p>}
           </div>
@@ -503,20 +516,20 @@ const Permissions: React.FC = () => {
           </p>
 
           {/* Current permission assignments */}
-          {selectedPermission?.roles && selectedPermission.roles.length > 0 && (
+          {selectedPermission?.rolePermissions && selectedPermission.rolePermissions.length > 0 && (
             <div>
               <h4 className="text-sm font-medium text-gray-900 mb-2">Current Assignments</h4>
               <div className="space-y-2 max-h-32 overflow-y-auto">
-                {selectedPermission.roles.map((role: Role) => (
+                {selectedPermission.rolePermissions.map((role: RolePermission) => (
                   <div key={role.id} className="flex items-center justify-between p-2 bg-gray-50 rounded">
                     <div className="flex items-center">
                       <div className="w-6 h-6 bg-indigo-600 rounded-full flex items-center justify-center mr-2">
-                        <span className="text-white text-xs font-medium">{role.name[0].toUpperCase()}</span>
+                        <span className="text-white text-xs font-medium">{role.role.name[0].toUpperCase()}</span>
                       </div>
-                      <span className="text-sm text-gray-900">{role.name}</span>
+                      <span className="text-sm text-gray-900">{role.role.name}</span>
                     </div>
                     <button
-                      onClick={() => handleRemovePermissionFromRole(role.id, selectedPermission.id)}
+                      onClick={() => handleRemovePermissionFromRole(role.role.id, selectedPermission.id)}
                       className="text-red-600 hover:text-red-800 text-xs"
                     >
                       Remove
@@ -531,25 +544,26 @@ const Permissions: React.FC = () => {
           <div>
             <h4 className="text-sm font-medium text-gray-900 mb-2">Available Roles</h4>
             <div className="space-y-2 max-h-64 overflow-y-auto border border-gray-200 rounded p-2">
-              {roles.map((role: Role) => (
-                <label key={role.id} className="flex items-center p-2 hover:bg-gray-50 rounded cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={selectedRoleIds.includes(role.id)}
-                    onChange={() => handleRoleSelection(role.id)}
-                    className="mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                  />
-                  <div className="flex items-center">
-                    <div className="w-6 h-6 bg-indigo-600 rounded-full flex items-center justify-center mr-2">
-                      <span className="text-white text-xs font-medium">{role.name[0].toUpperCase()}</span>
+              {Array.isArray(roles) &&
+                roles.map((role: Role) => (
+                  <label key={role.id} className="flex items-center p-2 hover:bg-gray-50 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={selectedRoleIds.includes(role.id)}
+                      onChange={() => handleRoleSelection(role.id)}
+                      className="mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                    />
+                    <div className="flex items-center">
+                      <div className="w-6 h-6 bg-indigo-600 rounded-full flex items-center justify-center mr-2">
+                        <span className="text-white text-xs font-medium">{role.name[0].toUpperCase()}</span>
+                      </div>
+                      <div>
+                        <div className="text-sm font-medium text-gray-900">{role.name}</div>
+                        <div className="text-xs text-gray-500">{role.description}</div>
+                      </div>
                     </div>
-                    <div>
-                      <div className="text-sm font-medium text-gray-900">{role.name}</div>
-                      <div className="text-xs text-gray-500">{role.description}</div>
-                    </div>
-                  </div>
-                </label>
-              ))}
+                  </label>
+                ))}
             </div>
           </div>
 

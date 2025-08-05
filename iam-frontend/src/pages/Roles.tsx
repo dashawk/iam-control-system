@@ -38,7 +38,10 @@ const Roles: React.FC = () => {
       setLoading(true)
       const response = await apiService.getRoles()
       if (response.success && response.data) {
-        setRoles(response.data)
+        // Handle the nested structure: response.data.roles
+        const responseData = response.data as Role[] | { roles: Role[] }
+        const rolesData = Array.isArray(responseData) ? responseData : responseData.roles || []
+        setRoles(Array.isArray(rolesData) ? rolesData : [])
       } else {
         setError(response.message || 'Failed to fetch roles')
       }
@@ -57,7 +60,10 @@ const Roles: React.FC = () => {
     try {
       const response = await apiService.getGroups()
       if (response.success && response.data) {
-        setGroups(response.data)
+        // Handle the nested structure: response.data.groups
+        const responseData = response.data as Group[] | { groups: Group[] }
+        const groupsData = Array.isArray(responseData) ? responseData : responseData.groups || []
+        setGroups(Array.isArray(groupsData) ? groupsData : [])
       }
     } catch (err: unknown) {
       console.error('Failed to fetch groups:', err)
@@ -308,73 +314,77 @@ const Roles: React.FC = () => {
               </tr>
             </thead>
             <tbody className="table-body">
-              {roles.map(role => (
-                <tr key={role.id}>
-                  <td className="table-cell">
-                    <div className="flex items-center">
-                      <div className="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center mr-3">
-                        <span className="text-white text-sm font-medium">{role.name[0].toUpperCase()}</span>
-                      </div>
-                      <div>
-                        <div className="text-sm font-medium text-gray-900">{role.name}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="table-cell">
-                    <div className="text-sm text-gray-900 max-w-xs truncate">{role.description}</div>
-                  </td>
-                  <td className="table-cell">
-                    <div className="flex items-center space-x-2">
-                      <span className="text-sm text-gray-900">{role.groups?.length || 0} groups</span>
-                      {role.groups && role.groups.length > 0 && (
-                        <div className="flex -space-x-1">
-                          {role.groups.slice(0, 3).map(group => (
-                            <div
-                              key={group.id}
-                              className="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center border-2 border-white"
-                              title={group.name}
-                            >
-                              <span className="text-white text-xs font-medium">{group.name[0].toUpperCase()}</span>
-                            </div>
-                          ))}
-                          {role.groups.length > 3 && (
-                            <div className="w-6 h-6 bg-gray-500 rounded-full flex items-center justify-center border-2 border-white">
-                              <span className="text-white text-xs font-medium">+{role.groups.length - 3}</span>
-                            </div>
-                          )}
+              {Array.isArray(roles) &&
+                roles.map(role => (
+                  <tr key={role.id}>
+                    <td className="table-cell">
+                      <div className="flex items-center">
+                        <div className="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center mr-3">
+                          <span className="text-white text-sm font-medium">{role.name[0].toUpperCase()}</span>
                         </div>
-                      )}
-                    </div>
-                  </td>
-                  <td className="table-cell">
-                    <span className="text-sm text-gray-900">{role.permissions?.length || 0} permissions</span>
-                  </td>
-                  <td className="table-cell">{new Date(role.createdAt).toLocaleDateString()}</td>
-                  <td className="table-cell">
-                    <div className="flex space-x-2">
-                      <button
-                        onClick={() => handleOpenGroupModal(role)}
-                        className="text-green-600 hover:text-green-900 text-sm"
-                      >
-                        Manage Groups
-                      </button>
-                      {canUpdate && (
+                        <div>
+                          <div className="text-sm font-medium text-gray-900">{role.name}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="table-cell">
+                      <div className="text-sm text-gray-900 max-w-xs truncate">{role.description}</div>
+                    </td>
+                    <td className="table-cell">
+                      <div className="flex items-center space-x-2">
+                        <span className="text-sm text-gray-900">{role.groups?.length || 0} groups</span>
+                        {role.groups && role.groups.length > 0 && (
+                          <div className="flex -space-x-1">
+                            {role.groups.slice(0, 3).map(group => (
+                              <div
+                                key={group.id}
+                                className="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center border-2 border-white"
+                                title={group.name}
+                              >
+                                <span className="text-white text-xs font-medium">{group.name[0].toUpperCase()}</span>
+                              </div>
+                            ))}
+                            {role.groups.length > 3 && (
+                              <div className="w-6 h-6 bg-gray-500 rounded-full flex items-center justify-center border-2 border-white">
+                                <span className="text-white text-xs font-medium">+{role.groups.length - 3}</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                    <td className="table-cell">
+                      <span className="text-sm text-gray-900">{role.permissions?.length || 0} permissions</span>
+                    </td>
+                    <td className="table-cell">{new Date(role.createdAt).toLocaleDateString()}</td>
+                    <td className="table-cell">
+                      <div className="flex space-x-2">
                         <button
-                          onClick={() => handleOpenModal(role)}
-                          className="text-blue-600 hover:text-blue-900 text-sm"
+                          onClick={() => handleOpenGroupModal(role)}
+                          className="text-green-600 hover:text-green-900 text-sm"
                         >
-                          Edit
+                          Manage Groups
                         </button>
-                      )}
-                      {canDelete && (
-                        <button onClick={() => handleDelete(role)} className="text-red-600 hover:text-red-900 text-sm">
-                          Delete
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                        {canUpdate && (
+                          <button
+                            onClick={() => handleOpenModal(role)}
+                            className="text-blue-600 hover:text-blue-900 text-sm"
+                          >
+                            Edit
+                          </button>
+                        )}
+                        {canDelete && (
+                          <button
+                            onClick={() => handleDelete(role)}
+                            className="text-red-600 hover:text-red-900 text-sm"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
 
