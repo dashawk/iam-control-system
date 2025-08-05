@@ -45,12 +45,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsLoading(true)
       const response = await apiService.login(credentials)
 
-      if (response.success && response.token && response.user) {
-        // Store token and user data
-        localStorage.setItem('token', response.token)
-        localStorage.setItem('user', JSON.stringify(response.user))
+      console.log('LOGIN RESPONSE', response)
 
-        setUser(response.user)
+      if (response.success && response.data.token && response.data.user) {
+        // Store token and user data
+        localStorage.setItem('token', response.data.token)
+        localStorage.setItem('user', JSON.stringify(response.data.user))
+
+        setUser(response.data.user)
 
         // Fetch user permissions
         await refreshPermissions()
@@ -79,12 +81,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsLoading(true)
       const response = await apiService.register(userData)
 
-      if (response.success && response.token && response.user) {
+      if (response.success && response.data.token && response.data.user) {
         // Store token and user data
-        localStorage.setItem('token', response.token)
-        localStorage.setItem('user', JSON.stringify(response.user))
+        localStorage.setItem('token', response.data.token)
+        localStorage.setItem('user', JSON.stringify(response.data.user))
 
-        setUser(response.user)
+        setUser(response.data.user)
 
         // Fetch user permissions
         await refreshPermissions()

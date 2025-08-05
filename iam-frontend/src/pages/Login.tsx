@@ -73,8 +73,10 @@ const Login: React.FC = () => {
     try {
       const result = await login(formData)
 
+      console.log(result)
       if (result.success) {
         const from = location.state?.from?.pathname || '/dashboard'
+        console.log('from', from)
         navigate(from, { replace: true })
       } else {
         setMessage(result.message)

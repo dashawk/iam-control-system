@@ -128,8 +128,10 @@ declare global {
   interface AuthResponse {
     success: boolean
     message: string
-    token?: string
-    user?: User
+    data: {
+      token: string
+      user: User
+    }
   }
 
   // API Response types
