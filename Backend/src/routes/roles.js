@@ -1,22 +1,8 @@
-const express = require('express')
-const {
-  getAllRoles,
-  getRoleById,
-  createRole,
-  updateRole,
-  deleteRole,
-  assignRolesToGroup
-} = require('../controllers/roleController')
-const { assignPermissionsToRole } = require('../controllers/permissionController')
-const {
-  validateCreateRole,
-  validateUpdateRole,
-  validateAssignRoleToGroup,
-  validateAssignPermissionToRole,
-  validateId,
-  validatePagination
-} = require('../middleware/validation')
-const { authenticateToken } = require('../middleware/auth')
+import express from 'express'
+import { getAllRoles, getRoleById, createRole, updateRole, deleteRole, assignRolesToGroup } from '../controllers/roleController.js'
+import { assignPermissionsToRole } from '../controllers/permissionController.js'
+import { validateCreateRole, validateUpdateRole, validateAssignRoleToGroup, validateAssignPermissionToRole, validateId, validatePagination } from '../middleware/validation.js'
+import { authenticateToken } from '../middleware/auth.js'
 
 const router = express.Router()
 
@@ -41,4 +27,4 @@ router.delete('/:id', validateId, deleteRole)
 // POST /api/roles/:id/permissions - Assign permissions to role
 router.post('/:id/permissions', validateId, validateAssignPermissionToRole, assignPermissionsToRole)
 
-module.exports = router
+export default router

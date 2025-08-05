@@ -1,18 +1,18 @@
-require('dotenv').config()
-const express = require('express')
-const cors = require('cors')
-const helmet = require('helmet')
-const morgan = require('morgan')
-const { initializeDatabase } = require('./config/database')
+import 'dotenv/config'
+import express from 'express'
+import cors from 'cors'
+import helmet from 'helmet'
+import morgan from 'morgan'
+import { initializeDatabase } from './config/database.js'
 
 // Import routes
-const authRoutes = require('./routes/auth')
-const userRoutes = require('./routes/users')
-const groupRoutes = require('./routes/groups')
-const roleRoutes = require('./routes/roles')
-const moduleRoutes = require('./routes/modules')
-const permissionRoutes = require('./routes/permissions')
-const accessRoutes = require('./routes/access')
+import authRoutes from './routes/auth.js'
+import userRoutes from './routes/users.js'
+import groupRoutes from './routes/groups.js'
+import roleRoutes from './routes/roles.js'
+import moduleRoutes from './routes/modules.js'
+import permissionRoutes from './routes/permissions.js'
+import accessRoutes from './routes/access.js'
 
 const app = express()
 const PORT = process.env.PORT || 3000
@@ -87,4 +87,4 @@ const startServer = async () => {
 
 startServer()
 
-module.exports = app
+export default app

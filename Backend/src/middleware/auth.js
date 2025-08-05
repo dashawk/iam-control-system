@@ -1,6 +1,6 @@
-const { verifyToken, extractTokenFromHeader } = require('../utils/jwt')
-const { checkUserPermission } = require('../utils/permissionService')
-const { prisma } = require('../config/database')
+import { verifyToken, extractTokenFromHeader } from '../utils/jwt.js'
+import { checkUserPermission } from '../utils/permissionService.js'
+import { prisma } from '../config/database.js'
 
 const authenticateToken = async (req, res, next) => {
   try {
@@ -90,7 +90,7 @@ const checkPermission = (moduleName, action) => {
   }
 }
 
-module.exports = {
+export {
   authenticateToken,
   checkPermission
 }

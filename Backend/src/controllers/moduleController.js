@@ -1,4 +1,4 @@
-const { prisma } = require('../config/database')
+import { prisma } from '../config/database.js'
 
 const getAllModules = async (req, res) => {
   try {
@@ -257,10 +257,10 @@ const deleteModule = async (req, res) => {
   }
 }
 
-module.exports = {
+export { 
   getAllModules,
   getModuleById,
   createModule,
   updateModule,
   deleteModule
-}
+ }

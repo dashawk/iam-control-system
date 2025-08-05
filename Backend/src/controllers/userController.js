@@ -1,5 +1,5 @@
-const { prisma } = require('../config/database')
-const { hashPassword } = require('../utils/password')
+import { prisma } from '../config/database.js'
+import { hashPassword } from '../utils/password.js'
 
 const getAllUsers = async (req, res) => {
   try {
@@ -277,10 +277,10 @@ const deleteUser = async (req, res) => {
   }
 }
 
-module.exports = {
+export { 
   getAllUsers,
   getUserById,
   createUser,
   updateUser,
   deleteUser
-}
+ }

@@ -1,22 +1,8 @@
-const express = require('express')
-const {
-  getAllGroups,
-  getGroupById,
-  createGroup,
-  updateGroup,
-  deleteGroup,
-  assignUsersToGroup
-} = require('../controllers/groupController')
-const { assignRolesToGroup } = require('../controllers/roleController')
-const {
-  validateCreateGroup,
-  validateUpdateGroup,
-  validateAssignUserToGroup,
-  validateAssignRoleToGroup,
-  validateId,
-  validatePagination
-} = require('../middleware/validation')
-const { authenticateToken } = require('../middleware/auth')
+import express from 'express'
+import { getAllGroups, getGroupById, createGroup, updateGroup, deleteGroup, assignUsersToGroup } from '../controllers/groupController.js'
+import { assignRolesToGroup } from '../controllers/roleController.js'
+import { validateCreateGroup, validateUpdateGroup, validateAssignUserToGroup, validateAssignRoleToGroup, validateId, validatePagination } from '../middleware/validation.js'
+import { authenticateToken } from '../middleware/auth.js'
 
 const router = express.Router()
 
@@ -44,4 +30,4 @@ router.post('/:id/users', validateId, validateAssignUserToGroup, assignUsersToGr
 // POST /api/groups/:id/roles - Assign roles to group
 router.post('/:id/roles', validateId, validateAssignRoleToGroup, assignRolesToGroup)
 
-module.exports = router
+export default router

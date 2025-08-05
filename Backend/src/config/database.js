@@ -1,4 +1,4 @@
-const { PrismaClient } = require('@prisma/client')
+import { PrismaClient } from '@prisma/client'
 
 const prisma = new PrismaClient({
   log: process.env.NODE_ENV === 'development' ? ['query', 'info', 'warn', 'error'] : ['error']
@@ -15,7 +15,7 @@ const initializeDatabase = async () => {
 
     // Auto-seed the database with sample data
     console.log('🌱 Seeding database with sample data...')
-    const { seedDatabase } = require('../utils/seedData')
+    const { seedDatabase } = await import('../utils/seedData.js')
     await seedDatabase()
     console.log('✅ Database seeded successfully')
   } catch (error) {
@@ -39,4 +39,4 @@ process.on('SIGTERM', async () => {
   process.exit(0)
 })
 
-module.exports = { prisma, initializeDatabase }
+export { prisma, initializeDatabase }

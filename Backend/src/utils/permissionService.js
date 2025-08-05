@@ -1,4 +1,4 @@
-const { prisma } = require('../config/database')
+import { prisma } from '../config/database.js'
 
 /**
  * Get all permissions for a user through their group memberships
@@ -239,7 +239,7 @@ const simulateAction = async (userId, moduleName, action) => {
   }
 }
 
-module.exports = {
+export {
   getUserPermissions,
   checkUserPermission,
   getUserContext,

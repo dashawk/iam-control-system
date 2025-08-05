@@ -1,37 +1,37 @@
-const express = require('express');
-const {
+import express from 'express'
+import {
   getAllUsers,
   getUserById,
   createUser,
   updateUser,
   deleteUser
-} = require('../controllers/userController');
-const {
+} from '../controllers/userController.js'
+import {
   validateCreateUser,
   validateUpdateUser,
   validateId,
   validatePagination
-} = require('../middleware/validation');
-const { authenticateToken } = require('../middleware/auth');
+} from '../middleware/validation.js'
+import { authenticateToken } from '../middleware/auth.js'
 
-const router = express.Router();
+const router = express.Router()
 
 // All user routes require authentication
-router.use(authenticateToken);
+router.use(authenticateToken)
 
 // GET /api/users - Get all users with pagination
-router.get('/', validatePagination, getAllUsers);
+router.get('/', validatePagination, getAllUsers)
 
 // GET /api/users/:id - Get user by ID
-router.get('/:id', validateId, getUserById);
+router.get('/:id', validateId, getUserById)
 
 // POST /api/users - Create new user
-router.post('/', validateCreateUser, createUser);
+router.post('/', validateCreateUser, createUser)
 
 // PUT /api/users/:id - Update user
-router.put('/:id', validateId, validateUpdateUser, updateUser);
+router.put('/:id', validateId, validateUpdateUser, updateUser)
 
-// DELETE /api/users/:id - Delete user (soft delete)
-router.delete('/:id', validateId, deleteUser);
+// DELETE /api/users/:id - Delete user
+router.delete('/:id', validateId, deleteUser)
 
-module.exports = router;
+export default router

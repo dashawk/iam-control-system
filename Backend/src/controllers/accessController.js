@@ -1,4 +1,4 @@
-const { getUserPermissions, simulateAction } = require('../utils/permissionService');
+import { getUserPermissions, simulateAction } from '../utils/permissionService.js';
 
 /**
  * Get current user's inherited permissions
@@ -92,7 +92,7 @@ const simulateUserAction = async (req, res) => {
   }
 };
 
-module.exports = {
+export { 
   getMyPermissions,
   simulateUserAction,
-};
+ };

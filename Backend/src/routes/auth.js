@@ -1,7 +1,7 @@
-const express = require('express');
-const { register, login, getProfile } = require('../controllers/authController');
-const { validateRegister, validateLogin } = require('../middleware/validation');
-const { authenticateToken } = require('../middleware/auth');
+import express from 'express';
+import { register, login, getProfile } from '../controllers/authController.js';
+import { validateRegister, validateLogin } from '../middleware/validation.js';
+import { authenticateToken } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -12,4 +12,4 @@ router.post('/login', validateLogin, login);
 // Protected routes
 router.get('/profile', authenticateToken, getProfile);
 
-module.exports = router;
+export default router;

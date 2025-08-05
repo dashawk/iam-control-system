@@ -1,15 +1,15 @@
-const bcrypt = require('bcryptjs');
+import bcrypt from 'bcryptjs'
 
 const hashPassword = async (password) => {
-  const saltRounds = 12;
-  return await bcrypt.hash(password, saltRounds);
-};
+  const saltRounds = 12
+  return await bcrypt.hash(password, saltRounds)
+}
 
 const comparePassword = async (password, hashedPassword) => {
-  return await bcrypt.compare(password, hashedPassword);
-};
+  return await bcrypt.compare(password, hashedPassword)
+}
 
-module.exports = {
+export {
   hashPassword,
   comparePassword,
-};
+}

@@ -1,5 +1,5 @@
-const { prisma } = require('../config/database')
-const { hashPassword } = require('./password')
+import { prisma } from '../config/database.js'
+import { hashPassword } from './password.js'
 
 /**
  * Seed the database with sample data for testing
@@ -320,7 +320,7 @@ const seedDatabase = async () => {
 }
 
 // Run seeder if called directly
-if (require.main === module) {
+if (import.meta.url === `file://${process.argv[1]}`) {
   seedDatabase()
     .then(() => {
       console.log('Seeding completed')
@@ -332,4 +332,4 @@ if (require.main === module) {
     })
 }
 
-module.exports = { seedDatabase }
+export { seedDatabase }

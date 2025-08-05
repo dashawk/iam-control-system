@@ -1,6 +1,6 @@
-const { prisma } = require('../config/database')
-const { hashPassword, comparePassword } = require('../utils/password')
-const { generateToken } = require('../utils/jwt')
+import { prisma } from '../config/database.js'
+import { hashPassword, comparePassword } from '../utils/password.js'
+import { generateToken } from '../utils/jwt.js'
 
 const register = async (req, res) => {
   try {
@@ -143,7 +143,7 @@ const getProfile = async (req, res) => {
   }
 }
 
-module.exports = {
+export {
   register,
   login,
   getProfile

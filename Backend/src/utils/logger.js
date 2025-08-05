@@ -7,42 +7,42 @@ const LOG_LEVELS = {
   WARN: 'WARN',
   INFO: 'INFO',
   DEBUG: 'DEBUG'
-};
+}
 
 const formatMessage = (level, message, meta = {}) => {
-  const timestamp = new Date().toISOString();
-  const metaString = Object.keys(meta).length > 0 ? ` | ${JSON.stringify(meta)}` : '';
-  return `[${timestamp}] ${level}: ${message}${metaString}`;
-};
+  const timestamp = new Date().toISOString()
+  const metaString = Object.keys(meta).length > 0 ? ` | ${JSON.stringify(meta)}` : ''
+  return `[${timestamp}] ${level}: ${message}${metaString}`
+}
 
 const shouldLog = (level) => {
-  const currentLevel = process.env.LOG_LEVEL || 'INFO';
-  const levels = ['ERROR', 'WARN', 'INFO', 'DEBUG'];
-  return levels.indexOf(level) <= levels.indexOf(currentLevel);
-};
+  const currentLevel = process.env.LOG_LEVEL || 'INFO'
+  const levels = ['ERROR', 'WARN', 'INFO', 'DEBUG']
+  return levels.indexOf(level) <= levels.indexOf(currentLevel)
+}
 
 const logger = {
   error: (message, meta = {}) => {
     if (shouldLog(LOG_LEVELS.ERROR)) {
-      console.error(formatMessage(LOG_LEVELS.ERROR, message, meta));
+      console.error(formatMessage(LOG_LEVELS.ERROR, message, meta))
     }
   },
 
   warn: (message, meta = {}) => {
     if (shouldLog(LOG_LEVELS.WARN)) {
-      console.warn(formatMessage(LOG_LEVELS.WARN, message, meta));
+      console.warn(formatMessage(LOG_LEVELS.WARN, message, meta))
     }
   },
 
   info: (message, meta = {}) => {
     if (shouldLog(LOG_LEVELS.INFO)) {
-      console.log(formatMessage(LOG_LEVELS.INFO, message, meta));
+      console.log(formatMessage(LOG_LEVELS.INFO, message, meta))
     }
   },
 
   debug: (message, meta = {}) => {
     if (shouldLog(LOG_LEVELS.DEBUG)) {
-      console.log(formatMessage(LOG_LEVELS.DEBUG, message, meta));
+      console.log(formatMessage(LOG_LEVELS.DEBUG, message, meta))
     }
   },
 
@@ -52,7 +52,7 @@ const logger = {
       userId,
       success,
       ...meta
-    });
+    })
   },
 
   permission: (action, userId, resource, success, meta = {}) => {
@@ -61,7 +61,7 @@ const logger = {
       resource,
       success,
       ...meta
-    });
+    })
   },
 
   audit: (action, userId, resource, details = {}) => {
@@ -70,8 +70,8 @@ const logger = {
       resource,
       timestamp: new Date().toISOString(),
       ...details
-    });
+    })
   }
-};
+}
 
-module.exports = logger;
+export default logger

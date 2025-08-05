@@ -1,4 +1,4 @@
-const { prisma } = require('../config/database')
+import { prisma } from '../config/database.js'
 
 const getAllPermissions = async (req, res) => {
   try {
@@ -376,11 +376,11 @@ const assignPermissionsToRole = async (req, res) => {
   }
 }
 
-module.exports = {
+export { 
   getAllPermissions,
   getPermissionById,
   createPermission,
   updatePermission,
   deletePermission,
   assignPermissionsToRole
-}
+ }
