@@ -2,9 +2,15 @@ import React, { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 
+interface FormErrors {
+  email?: string
+  password?: string
+  [key: string]: string | undefined
+}
+
 const Login: React.FC = () => {
   const [formData, setFormData] = useState({
-    username: '',
+    email: '',
     password: ''
   })
   const [errors, setErrors] = useState<FormErrors>({})
@@ -26,8 +32,8 @@ const Login: React.FC = () => {
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {}
 
-    if (!formData.username.trim()) {
-      newErrors.username = 'Username is required'
+    if (!formData.email.trim()) {
+      newErrors.email = 'Email is required'
     }
 
     if (!formData.password) {
@@ -102,23 +108,21 @@ const Login: React.FC = () => {
 
           <div className="space-y-4">
             <div>
-              <label htmlFor="username" className="form-label">
-                Username
+              <label htmlFor="email" className="form-label">
+                Email
               </label>
               <input
-                id="username"
-                name="username"
-                type="text"
-                autoComplete="username"
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
                 required
-                className={`form-input ${
-                  errors.username ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
-                }`}
-                placeholder="Enter your username"
-                value={formData.username}
+                className={`form-input ${errors.email ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''}`}
+                placeholder="Enter your email"
+                value={formData.email}
                 onChange={handleChange}
               />
-              {errors.username && <p className="mt-1 text-sm text-red-600">{errors.username}</p>}
+              {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email}</p>}
             </div>
 
             <div>
