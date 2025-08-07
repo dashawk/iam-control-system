@@ -350,17 +350,25 @@ const assignPermissionsToRole = async (req, res) => {
       })
     }
 
-    // Create role-permission assignments (ignore duplicates)
-    const assignments = permissionIds.map(permissionId => ({
-      roleId,
-      permissionId,
-      assignedBy: req.user.id
-    }))
-
-    await prisma.rolePermission.createMany({
-      data: assignments,
-      skipDuplicates: true
-    })
+    // Create role-permission assignments (handle duplicates manually)
+    for (const permissionId of permissionIds) {
+      await prisma.rolePermission.upsert({
+        where: {
+          roleId_permissionId: {
+            roleId,
+            permissionId
+          }
+        },
+        update: {
+          assignedBy: req.user.id
+        },
+        create: {
+          roleId,
+          permissionId,
+          assignedBy: req.user.id
+        }
+      })
+    }
 
     res.json({
       success: true,
@@ -376,11 +384,11 @@ const assignPermissionsToRole = async (req, res) => {
   }
 }
 
-export { 
+export {
   getAllPermissions,
   getPermissionById,
   createPermission,
   updatePermission,
   deletePermission,
   assignPermissionsToRole
- }
+}

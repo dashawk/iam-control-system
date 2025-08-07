@@ -51,10 +51,20 @@ const getAllRoles = async (req, res) => {
       prisma.role.count()
     ])
 
+    // Transform the data to include groups and permissions directly
+    const transformedRoles = roles.map(role => ({
+      ...role,
+      groups: role.groupRoles.map(gr => gr.group),
+      permissions: role.rolePermissions.map(rp => rp.permission),
+      // Remove the junction table data
+      groupRoles: undefined,
+      rolePermissions: undefined
+    }))
+
     res.json({
       success: true,
       data: {
-        roles,
+        roles: transformedRoles,
         pagination: {
           page,
           limit,
@@ -125,9 +135,19 @@ const getRoleById = async (req, res) => {
       })
     }
 
+    // Transform the data to include groups and permissions directly
+    const transformedRole = {
+      ...role,
+      groups: role.groupRoles.map(gr => gr.group),
+      permissions: role.rolePermissions.map(rp => rp.permission),
+      // Remove the junction table data
+      groupRoles: undefined,
+      rolePermissions: undefined
+    }
+
     res.json({
       success: true,
-      data: { role }
+      data: { role: transformedRole }
     })
   } catch (error) {
     console.error('Get role by ID error:', error)
@@ -319,17 +339,25 @@ const assignRolesToGroup = async (req, res) => {
       })
     }
 
-    // Create group-role assignments (ignore duplicates)
-    const assignments = roleIds.map(roleId => ({
-      groupId,
-      roleId,
-      assignedBy: req.user.id
-    }))
-
-    await prisma.groupRole.createMany({
-      data: assignments,
-      skipDuplicates: true
-    })
+    // Create group-role assignments (handle duplicates manually)
+    for (const roleId of roleIds) {
+      await prisma.groupRole.upsert({
+        where: {
+          groupId_roleId: {
+            groupId,
+            roleId
+          }
+        },
+        update: {
+          assignedBy: req.user.id
+        },
+        create: {
+          groupId,
+          roleId,
+          assignedBy: req.user.id
+        }
+      })
+    }
 
     res.json({
       success: true,
@@ -345,11 +373,49 @@ const assignRolesToGroup = async (req, res) => {
   }
 }
 
-export { 
-  getAllRoles,
-  getRoleById,
-  createRole,
-  updateRole,
-  deleteRole,
-  assignRolesToGroup
- }
+const removeRoleFromGroup = async (req, res) => {
+  try {
+    const { id: groupId, roleId } = req.params
+
+    // Check if assignment exists
+    const assignment = await prisma.groupRole.findUnique({
+      where: {
+        groupId_roleId: {
+          groupId,
+          roleId
+        }
+      }
+    })
+
+    if (!assignment) {
+      return res.status(404).json({
+        success: false,
+        message: 'Role is not assigned to this group'
+      })
+    }
+
+    // Remove assignment
+    await prisma.groupRole.delete({
+      where: {
+        groupId_roleId: {
+          groupId,
+          roleId
+        }
+      }
+    })
+
+    res.json({
+      success: true,
+      message: 'Role removed from group successfully'
+    })
+  } catch (error) {
+    console.error('Remove role from group error:', error)
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    })
+  }
+}
+
+export { getAllRoles, getRoleById, createRole, updateRole, deleteRole, assignRolesToGroup, removeRoleFromGroup }

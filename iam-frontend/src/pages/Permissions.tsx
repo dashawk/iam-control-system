@@ -90,7 +90,7 @@ const Permissions: React.FC = () => {
     if (permission) {
       setEditingPermission(permission)
       setFormData({
-        action: permission.action,
+        action: permission.action || '',
         moduleId: permission.module?.id || ''
       })
     } else {
@@ -101,6 +101,7 @@ const Permissions: React.FC = () => {
       })
     }
     setFormErrors({})
+    setError('') // Clear any existing errors
     setIsModalOpen(true)
   }
 
@@ -301,7 +302,10 @@ const Permissions: React.FC = () => {
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold text-gray-900">Permissions Management</h1>
         {canCreate && (
-          <button onClick={() => handleOpenModal()} className="btn-primary">
+          <button
+            onClick={() => handleOpenModal()}
+            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          >
             Add Permission
           </button>
         )}
@@ -430,13 +434,13 @@ const Permissions: React.FC = () => {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="moduleId" className="form-label">
+            <label htmlFor="moduleId" className="block text-sm font-medium text-gray-700 mb-1">
               Module
             </label>
             <select
               id="moduleId"
               name="moduleId"
-              className={`form-input ${
+              className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                 formErrors.moduleId ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
               }`}
               value={formData.moduleId}
@@ -455,13 +459,13 @@ const Permissions: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="action" className="form-label">
+            <label htmlFor="action" className="block text-sm font-medium text-gray-700 mb-1">
               Action
             </label>
             <select
               id="action"
               name="action"
-              className={`form-input ${
+              className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                 formErrors.action ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
               }`}
               value={formData.action}
@@ -479,14 +483,18 @@ const Permissions: React.FC = () => {
             <p className="mt-1 text-xs text-gray-500">Common actions: Create, Read, Update, Delete</p>
           </div>
 
-          <div className="flex justify-end space-x-3 pt-4">
-            <button type="button" onClick={handleCloseModal} className="btn-secondary">
+          <div className="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+            <button
+              type="button"
+              onClick={handleCloseModal}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
@@ -568,13 +576,17 @@ const Permissions: React.FC = () => {
           </div>
 
           <div className="flex justify-end space-x-3 pt-4">
-            <button type="button" onClick={handleCloseRoleModal} className="btn-secondary">
+            <button
+              type="button"
+              onClick={handleCloseRoleModal}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
               Cancel
             </button>
             <button
               onClick={handleAssignPermissionsToRoles}
               disabled={isSubmitting}
-              className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>

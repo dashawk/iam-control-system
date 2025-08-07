@@ -74,8 +74,8 @@ const Roles: React.FC = () => {
     if (role) {
       setEditingRole(role)
       setFormData({
-        name: role.name,
-        description: role.description
+        name: role.name || '',
+        description: role.description || ''
       })
     } else {
       setEditingRole(null)
@@ -85,6 +85,7 @@ const Roles: React.FC = () => {
       })
     }
     setFormErrors({})
+    setError('') // Clear any existing errors
     setIsModalOpen(true)
   }
 
@@ -218,21 +219,26 @@ const Roles: React.FC = () => {
   const handleAssignRolesToGroups = async () => {
     if (!selectedRole) return
 
+    const currentGroupIds = selectedRole.groups?.map(group => group.id) || []
+
+    // Find groups to add (selected but not currently assigned)
+    const groupsToAdd = selectedGroupIds.filter(id => !currentGroupIds.includes(id))
+
+    // Find groups to remove (currently assigned but not selected)
+    const groupsToRemove = currentGroupIds.filter(id => !selectedGroupIds.includes(id))
+
     setIsSubmitting(true)
     try {
-      // For each selected group, assign this role
-      for (const groupId of selectedGroupIds) {
+      // Remove role from groups first
+      for (const groupId of groupsToRemove) {
+        await apiService.removeRoleFromGroup(groupId, selectedRole.id)
+      }
+
+      // Then add role to new groups
+      for (const groupId of groupsToAdd) {
         await apiService.assignRolesToGroup(groupId, {
           roleIds: [selectedRole.id]
         })
-      }
-
-      // Remove role from groups that are no longer selected
-      const currentGroupIds = selectedRole.groups?.map(g => g.id) || []
-      const groupsToRemoveFrom = currentGroupIds.filter(id => !selectedGroupIds.includes(id))
-
-      for (const groupId of groupsToRemoveFrom) {
-        await apiService.removeRoleFromGroup(groupId, selectedRole.id)
       }
 
       await fetchRoles()
@@ -241,31 +247,10 @@ const Roles: React.FC = () => {
       const errorMessage =
         err instanceof Error && 'response' in err
           ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-          : 'Failed to assign roles to groups'
-      setError(errorMessage || 'Failed to assign roles to groups')
+          : 'Failed to update role assignments'
+      setError(errorMessage || 'Failed to update role assignments')
     } finally {
       setIsSubmitting(false)
-    }
-  }
-
-  const handleRemoveRoleFromGroup = async (groupId: string, roleId: string) => {
-    if (!window.confirm('Are you sure you want to remove this role from the group?')) {
-      return
-    }
-
-    try {
-      const response = await apiService.removeRoleFromGroup(groupId, roleId)
-      if (response.success) {
-        await fetchRoles()
-      } else {
-        setError(response.message || 'Failed to remove role from group')
-      }
-    } catch (err: unknown) {
-      const errorMessage =
-        err instanceof Error && 'response' in err
-          ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-          : 'Failed to remove role from group'
-      setError(errorMessage || 'Failed to remove role from group')
     }
   }
 
@@ -283,7 +268,10 @@ const Roles: React.FC = () => {
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold text-gray-900">Roles Management</h1>
         {canCreate && (
-          <button onClick={() => handleOpenModal()} className="btn-primary">
+          <button
+            onClick={() => handleOpenModal()}
+            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          >
             Add Role
           </button>
         )}
@@ -400,14 +388,14 @@ const Roles: React.FC = () => {
       <Modal isOpen={isModalOpen} onClose={handleCloseModal} title={editingRole ? 'Edit Role' : 'Add Role'} size="md">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="name" className="form-label">
+            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
               Role Name
             </label>
             <input
               type="text"
               id="name"
               name="name"
-              className={`form-input ${
+              className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                 formErrors.name ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
               }`}
               value={formData.name}
@@ -418,14 +406,14 @@ const Roles: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="description" className="form-label">
+            <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
               Description
             </label>
             <textarea
               id="description"
               name="description"
               rows={3}
-              className={`form-input ${
+              className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                 formErrors.description ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
               }`}
               value={formData.description}
@@ -435,14 +423,18 @@ const Roles: React.FC = () => {
             {formErrors.description && <p className="mt-1 text-sm text-red-600">{formErrors.description}</p>}
           </div>
 
-          <div className="flex justify-end space-x-3 pt-4">
-            <button type="button" onClick={handleCloseModal} className="btn-secondary">
+          <div className="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+            <button
+              type="button"
+              onClick={handleCloseModal}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
@@ -471,31 +463,6 @@ const Roles: React.FC = () => {
             Select groups to assign this role to. Groups that already have this role are pre-selected.
           </p>
 
-          {/* Current role assignments */}
-          {selectedRole?.groups && selectedRole.groups.length > 0 && (
-            <div>
-              <h4 className="text-sm font-medium text-gray-900 mb-2">Current Assignments</h4>
-              <div className="space-y-2 max-h-32 overflow-y-auto">
-                {selectedRole.groups.map(group => (
-                  <div key={group.id} className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                    <div className="flex items-center">
-                      <div className="w-6 h-6 bg-purple-600 rounded-full flex items-center justify-center mr-2">
-                        <span className="text-white text-xs font-medium">{group.name[0].toUpperCase()}</span>
-                      </div>
-                      <span className="text-sm text-gray-900">{group.name}</span>
-                    </div>
-                    <button
-                      onClick={() => handleRemoveRoleFromGroup(group.id, selectedRole.id)}
-                      className="text-red-600 hover:text-red-800 text-xs"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* Available groups */}
           <div>
             <h4 className="text-sm font-medium text-gray-900 mb-2">Available Groups</h4>
@@ -523,13 +490,17 @@ const Roles: React.FC = () => {
           </div>
 
           <div className="flex justify-end space-x-3 pt-4">
-            <button type="button" onClick={handleCloseGroupModal} className="btn-secondary">
+            <button
+              type="button"
+              onClick={handleCloseGroupModal}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
               Cancel
             </button>
             <button
               onClick={handleAssignRolesToGroups}
               disabled={isSubmitting}
-              className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>

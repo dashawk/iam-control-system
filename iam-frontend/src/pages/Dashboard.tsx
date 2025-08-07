@@ -254,13 +254,13 @@ const Dashboard: React.FC = () => {
             <form onSubmit={handleSimulateAction} className="space-y-4 mb-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="module" className="form-label">
+                  <label htmlFor="module" className="block text-sm font-medium text-gray-700 mb-1">
                     Module
                   </label>
                   <select
                     id="module"
                     name="module"
-                    className="form-input"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                     value={simulationForm.module}
                     onChange={handleInputChange}
                     required
@@ -274,13 +274,13 @@ const Dashboard: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="action" className="form-label">
+                  <label htmlFor="action" className="block text-sm font-medium text-gray-700 mb-1">
                     Action
                   </label>
                   <select
                     id="action"
                     name="action"
-                    className="form-input"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                     value={simulationForm.action}
                     onChange={handleInputChange}
                     required
@@ -298,7 +298,7 @@ const Dashboard: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSimulating}
-                className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSimulating ? 'Testing...' : 'Test Permission'}
               </button>

@@ -136,7 +136,7 @@ const Register: React.FC = () => {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="firstName" className="form-label">
+                <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">
                   First Name
                 </label>
                 <input
@@ -145,7 +145,7 @@ const Register: React.FC = () => {
                   type="text"
                   autoComplete="given-name"
                   required
-                  className={`form-input ${
+                  className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                     errors.firstName ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
                   }`}
                   placeholder="First name"
@@ -156,7 +156,7 @@ const Register: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="lastName" className="form-label">
+                <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-1">
                   Last Name
                 </label>
                 <input
@@ -165,7 +165,7 @@ const Register: React.FC = () => {
                   type="text"
                   autoComplete="family-name"
                   required
-                  className={`form-input ${
+                  className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                     errors.lastName ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
                   }`}
                   placeholder="Last name"
@@ -177,7 +177,7 @@ const Register: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="username" className="form-label">
+              <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1">
                 Username
               </label>
               <input
@@ -186,7 +186,7 @@ const Register: React.FC = () => {
                 type="text"
                 autoComplete="username"
                 required
-                className={`form-input ${
+                className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                   errors.username ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
                 }`}
                 placeholder="Choose a username"
@@ -197,7 +197,7 @@ const Register: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="email" className="form-label">
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
                 Email Address
               </label>
               <input
@@ -206,7 +206,9 @@ const Register: React.FC = () => {
                 type="email"
                 autoComplete="email"
                 required
-                className={`form-input ${errors.email ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''}`}
+                className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
+                  errors.email ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
+                }`}
                 placeholder="Enter your email"
                 value={formData.email}
                 onChange={handleChange}
@@ -215,7 +217,7 @@ const Register: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="password" className="form-label">
+              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
                 Password
               </label>
               <input
@@ -224,7 +226,7 @@ const Register: React.FC = () => {
                 type="password"
                 autoComplete="new-password"
                 required
-                className={`form-input ${
+                className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                   errors.password ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
                 }`}
                 placeholder="Create a password"
@@ -235,7 +237,7 @@ const Register: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="confirmPassword" className="form-label">
+              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">
                 Confirm Password
               </label>
               <input
@@ -244,7 +246,7 @@ const Register: React.FC = () => {
                 type="password"
                 autoComplete="new-password"
                 required
-                className={`form-input ${
+                className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                   errors.confirmPassword ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
                 }`}
                 placeholder="Confirm your password"

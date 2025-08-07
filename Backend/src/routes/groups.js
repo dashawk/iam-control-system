@@ -1,7 +1,22 @@
 import express from 'express'
-import { getAllGroups, getGroupById, createGroup, updateGroup, deleteGroup, assignUsersToGroup } from '../controllers/groupController.js'
-import { assignRolesToGroup } from '../controllers/roleController.js'
-import { validateCreateGroup, validateUpdateGroup, validateAssignUserToGroup, validateAssignRoleToGroup, validateId, validatePagination } from '../middleware/validation.js'
+import {
+  getAllGroups,
+  getGroupById,
+  createGroup,
+  updateGroup,
+  deleteGroup,
+  assignUsersToGroup,
+  removeUserFromGroup
+} from '../controllers/groupController.js'
+import { assignRolesToGroup, removeRoleFromGroup } from '../controllers/roleController.js'
+import {
+  validateCreateGroup,
+  validateUpdateGroup,
+  validateAssignUserToGroup,
+  validateAssignRoleToGroup,
+  validateId,
+  validatePagination
+} from '../middleware/validation.js'
 import { authenticateToken } from '../middleware/auth.js'
 
 const router = express.Router()
@@ -29,5 +44,11 @@ router.post('/:id/users', validateId, validateAssignUserToGroup, assignUsersToGr
 
 // POST /api/groups/:id/roles - Assign roles to group
 router.post('/:id/roles', validateId, validateAssignRoleToGroup, assignRolesToGroup)
+
+// DELETE /api/groups/:id/users/:userId - Remove user from group
+router.delete('/:id/users/:userId', validateId, removeUserFromGroup)
+
+// DELETE /api/groups/:id/roles/:roleId - Remove role from group
+router.delete('/:id/roles/:roleId', validateId, removeRoleFromGroup)
 
 export default router

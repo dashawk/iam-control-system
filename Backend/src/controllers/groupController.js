@@ -23,7 +23,9 @@ const getAllGroups = async (req, res) => {
                 select: {
                   id: true,
                   username: true,
-                  email: true
+                  email: true,
+                  firstName: true,
+                  lastName: true
                 }
               }
             }
@@ -46,10 +48,20 @@ const getAllGroups = async (req, res) => {
       prisma.group.count()
     ])
 
+    // Transform the data to include users and roles directly
+    const transformedGroups = groups.map(group => ({
+      ...group,
+      users: group.userGroups.map(ug => ug.user),
+      roles: group.groupRoles.map(gr => gr.role),
+      // Remove the junction table data
+      userGroups: undefined,
+      groupRoles: undefined
+    }))
+
     res.json({
       success: true,
       data: {
-        groups,
+        groups: transformedGroups,
         pagination: {
           page,
           limit,
@@ -115,9 +127,19 @@ const getGroupById = async (req, res) => {
       })
     }
 
+    // Transform the data to include users and roles directly
+    const transformedGroup = {
+      ...group,
+      users: group.userGroups.map(ug => ug.user),
+      roles: group.groupRoles.map(gr => gr.role),
+      // Remove the junction table data
+      userGroups: undefined,
+      groupRoles: undefined
+    }
+
     res.json({
       success: true,
-      data: { group }
+      data: { group: transformedGroup }
     })
   } catch (error) {
     console.error('Get group by ID error:', error)
@@ -309,17 +331,25 @@ const assignUsersToGroup = async (req, res) => {
       })
     }
 
-    // Create user-group assignments (ignore duplicates)
-    const assignments = userIds.map(userId => ({
-      userId,
-      groupId,
-      assignedBy: req.user.id
-    }))
-
-    await prisma.userGroup.createMany({
-      data: assignments,
-      skipDuplicates: true
-    })
+    // Create user-group assignments (handle duplicates manually)
+    for (const userId of userIds) {
+      await prisma.userGroup.upsert({
+        where: {
+          userId_groupId: {
+            userId,
+            groupId
+          }
+        },
+        update: {
+          assignedBy: req.user.id
+        },
+        create: {
+          userId,
+          groupId,
+          assignedBy: req.user.id
+        }
+      })
+    }
 
     res.json({
       success: true,
@@ -335,11 +365,49 @@ const assignUsersToGroup = async (req, res) => {
   }
 }
 
-export { 
-  getAllGroups,
-  getGroupById,
-  createGroup,
-  updateGroup,
-  deleteGroup,
-  assignUsersToGroup
- }
+const removeUserFromGroup = async (req, res) => {
+  try {
+    const { id: groupId, userId } = req.params
+
+    // Check if assignment exists
+    const assignment = await prisma.userGroup.findUnique({
+      where: {
+        userId_groupId: {
+          userId,
+          groupId
+        }
+      }
+    })
+
+    if (!assignment) {
+      return res.status(404).json({
+        success: false,
+        message: 'User is not assigned to this group'
+      })
+    }
+
+    // Remove assignment
+    await prisma.userGroup.delete({
+      where: {
+        userId_groupId: {
+          userId,
+          groupId
+        }
+      }
+    })
+
+    res.json({
+      success: true,
+      message: 'User removed from group successfully'
+    })
+  } catch (error) {
+    console.error('Remove user from group error:', error)
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    })
+  }
+}
+
+export { getAllGroups, getGroupById, createGroup, updateGroup, deleteGroup, assignUsersToGroup, removeUserFromGroup }

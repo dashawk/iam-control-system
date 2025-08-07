@@ -55,8 +55,8 @@ const Modules: React.FC = () => {
     if (module) {
       setEditingModule(module)
       setFormData({
-        name: module.name,
-        description: module.description
+        name: module.name || '',
+        description: module.description || ''
       })
     } else {
       setEditingModule(null)
@@ -66,6 +66,7 @@ const Modules: React.FC = () => {
       })
     }
     setFormErrors({})
+    setError('') // Clear any existing errors
     setIsModalOpen(true)
   }
 
@@ -186,7 +187,10 @@ const Modules: React.FC = () => {
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold text-gray-900">Modules Management</h1>
         {canCreate && (
-          <button onClick={() => handleOpenModal()} className="btn-primary">
+          <button
+            onClick={() => handleOpenModal()}
+            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          >
             Add Module
           </button>
         )}
@@ -278,14 +282,14 @@ const Modules: React.FC = () => {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="name" className="form-label">
+            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
               Module Name
             </label>
             <input
               type="text"
               id="name"
               name="name"
-              className={`form-input ${
+              className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                 formErrors.name ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
               }`}
               value={formData.name}
@@ -296,14 +300,14 @@ const Modules: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="description" className="form-label">
+            <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
               Description
             </label>
             <textarea
               id="description"
               name="description"
               rows={3}
-              className={`form-input ${
+              className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                 formErrors.description ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
               }`}
               value={formData.description}
@@ -313,14 +317,18 @@ const Modules: React.FC = () => {
             {formErrors.description && <p className="mt-1 text-sm text-red-600">{formErrors.description}</p>}
           </div>
 
-          <div className="flex justify-end space-x-3 pt-4">
-            <button type="button" onClick={handleCloseModal} className="btn-secondary">
+          <div className="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+            <button
+              type="button"
+              onClick={handleCloseModal}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>

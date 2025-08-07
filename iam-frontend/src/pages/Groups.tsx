@@ -74,8 +74,8 @@ const Groups: React.FC = () => {
     if (group) {
       setEditingGroup(group)
       setFormData({
-        name: group.name,
-        description: group.description
+        name: group.name || '',
+        description: group.description || ''
       })
     } else {
       setEditingGroup(null)
@@ -85,6 +85,7 @@ const Groups: React.FC = () => {
       })
     }
     setFormErrors({})
+    setError('') // Clear any existing errors
     setIsModalOpen(true)
   }
 
@@ -218,46 +219,38 @@ const Groups: React.FC = () => {
   const handleAssignUsers = async () => {
     if (!selectedGroup) return
 
+    const currentMemberIds = selectedGroup.users?.map(user => user.id) || []
+
+    // Find users to add (selected but not currently members)
+    const usersToAdd = selectedUserIds.filter(id => !currentMemberIds.includes(id))
+
+    // Find users to remove (current members but not selected)
+    const usersToRemove = currentMemberIds.filter(id => !selectedUserIds.includes(id))
+
     setIsSubmitting(true)
     try {
-      const response = await apiService.assignUsersToGroup(selectedGroup.id, {
-        userIds: selectedUserIds
-      })
-      if (response.success) {
-        await fetchGroups()
-        handleCloseUserModal()
-      } else {
-        setError(response.message || 'Failed to assign users to group')
+      // Remove users first
+      for (const userId of usersToRemove) {
+        await apiService.removeUserFromGroup(selectedGroup.id, userId)
       }
+
+      // Then add new users
+      if (usersToAdd.length > 0) {
+        await apiService.assignUsersToGroup(selectedGroup.id, {
+          userIds: usersToAdd
+        })
+      }
+
+      await fetchGroups()
+      handleCloseUserModal()
     } catch (err: unknown) {
       const errorMessage =
         err instanceof Error && 'response' in err
           ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-          : 'Failed to assign users to group'
-      setError(errorMessage || 'Failed to assign users to group')
+          : 'Failed to update group members'
+      setError(errorMessage || 'Failed to update group members')
     } finally {
       setIsSubmitting(false)
-    }
-  }
-
-  const handleRemoveUserFromGroup = async (groupId: string, userId: string) => {
-    if (!window.confirm('Are you sure you want to remove this user from the group?')) {
-      return
-    }
-
-    try {
-      const response = await apiService.removeUserFromGroup(groupId, userId)
-      if (response.success) {
-        await fetchGroups()
-      } else {
-        setError(response.message || 'Failed to remove user from group')
-      }
-    } catch (err: unknown) {
-      const errorMessage =
-        err instanceof Error && 'response' in err
-          ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-          : 'Failed to remove user from group'
-      setError(errorMessage || 'Failed to remove user from group')
     }
   }
 
@@ -275,7 +268,10 @@ const Groups: React.FC = () => {
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold text-gray-900">Groups Management</h1>
         {canCreate && (
-          <button onClick={() => handleOpenModal()} className="btn-primary">
+          <button
+            onClick={() => handleOpenModal()}
+            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          >
             Add Group
           </button>
         )}
@@ -396,14 +392,14 @@ const Groups: React.FC = () => {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="name" className="form-label">
+            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
               Group Name
             </label>
             <input
               type="text"
               id="name"
               name="name"
-              className={`form-input ${
+              className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                 formErrors.name ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
               }`}
               value={formData.name}
@@ -414,14 +410,14 @@ const Groups: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="description" className="form-label">
+            <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
               Description
             </label>
             <textarea
               id="description"
               name="description"
               rows={3}
-              className={`form-input ${
+              className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                 formErrors.description ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
               }`}
               value={formData.description}
@@ -431,14 +427,18 @@ const Groups: React.FC = () => {
             {formErrors.description && <p className="mt-1 text-sm text-red-600">{formErrors.description}</p>}
           </div>
 
-          <div className="flex justify-end space-x-3 pt-4">
-            <button type="button" onClick={handleCloseModal} className="btn-secondary">
+          <div className="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+            <button
+              type="button"
+              onClick={handleCloseModal}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
@@ -463,40 +463,6 @@ const Groups: React.FC = () => {
         size="lg"
       >
         <div className="space-y-4">
-          <p className="text-sm text-gray-600">
-            Select users to assign to this group. Users already in the group are pre-selected.
-          </p>
-
-          {/* Current group members */}
-          {selectedGroup?.users && selectedGroup.users.length > 0 && (
-            <div>
-              <h4 className="text-sm font-medium text-gray-900 mb-2">Current Members</h4>
-              <div className="space-y-2 max-h-32 overflow-y-auto">
-                {selectedGroup.users.map(user => (
-                  <div key={user.id} className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                    <div className="flex items-center">
-                      <div className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center mr-2">
-                        <span className="text-white text-xs font-medium">
-                          {user.firstName[0]}
-                          {user.lastName[0]}
-                        </span>
-                      </div>
-                      <span className="text-sm text-gray-900">
-                        {user.firstName} {user.lastName} ({user.username})
-                      </span>
-                    </div>
-                    <button
-                      onClick={() => handleRemoveUserFromGroup(selectedGroup.id, user.id)}
-                      className="text-red-600 hover:text-red-800 text-xs"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* Available users */}
           <div>
             <h4 className="text-sm font-medium text-gray-900 mb-2">Available Users</h4>
@@ -532,13 +498,17 @@ const Groups: React.FC = () => {
           </div>
 
           <div className="flex justify-end space-x-3 pt-4">
-            <button type="button" onClick={handleCloseUserModal} className="btn-secondary">
+            <button
+              type="button"
+              onClick={handleCloseUserModal}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
               Cancel
             </button>
             <button
               onClick={handleAssignUsers}
               disabled={isSubmitting}
-              className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
