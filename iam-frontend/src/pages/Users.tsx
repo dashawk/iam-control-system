@@ -58,11 +58,11 @@ const Users: React.FC = () => {
     if (user) {
       setEditingUser(user)
       setFormData({
-        username: user.username,
-        email: user.email,
+        username: user.username || '',
+        email: user.email || '',
         password: '', // Don't populate password for editing
-        firstName: user.firstName,
-        lastName: user.lastName
+        firstName: user.firstName || '',
+        lastName: user.lastName || ''
       })
     } else {
       setEditingUser(null)
@@ -75,6 +75,7 @@ const Users: React.FC = () => {
       })
     }
     setFormErrors({})
+    setError('') // Clear any existing errors
     setIsModalOpen(true)
   }
 
@@ -323,16 +324,16 @@ const Users: React.FC = () => {
       {/* User form modal */}
       <Modal isOpen={isModalOpen} onClose={handleCloseModal} title={editingUser ? 'Edit User' : 'Add User'} size="md">
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="firstName" className="form-label">
+              <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">
                 First Name
               </label>
               <input
                 type="text"
                 id="firstName"
                 name="firstName"
-                className={`form-input ${
+                className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                   formErrors.firstName ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
                 }`}
                 value={formData.firstName}
@@ -343,14 +344,14 @@ const Users: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="lastName" className="form-label">
+              <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-1">
                 Last Name
               </label>
               <input
                 type="text"
                 id="lastName"
                 name="lastName"
-                className={`form-input ${
+                className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                   formErrors.lastName ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
                 }`}
                 value={formData.lastName}
@@ -362,14 +363,14 @@ const Users: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="username" className="form-label">
+            <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1">
               Username
             </label>
             <input
               type="text"
               id="username"
               name="username"
-              className={`form-input ${
+              className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                 formErrors.username ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
               }`}
               value={formData.username}
@@ -380,14 +381,14 @@ const Users: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="email" className="form-label">
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
               Email
             </label>
             <input
               type="email"
               id="email"
               name="email"
-              className={`form-input ${
+              className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                 formErrors.email ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
               }`}
               value={formData.email}
@@ -398,14 +399,14 @@ const Users: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="password" className="form-label">
-              Password {editingUser && <span className="text-gray-500">(leave blank to keep current)</span>}
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+              Password {editingUser && <span className="text-gray-500 text-xs">(leave blank to keep current)</span>}
             </label>
             <input
               type="password"
               id="password"
               name="password"
-              className={`form-input ${
+              className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                 formErrors.password ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
               }`}
               value={formData.password}
@@ -415,14 +416,18 @@ const Users: React.FC = () => {
             {formErrors.password && <p className="mt-1 text-sm text-red-600">{formErrors.password}</p>}
           </div>
 
-          <div className="flex justify-end space-x-3 pt-4">
-            <button type="button" onClick={handleCloseModal} className="btn-secondary">
+          <div className="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+            <button
+              type="button"
+              onClick={handleCloseModal}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
