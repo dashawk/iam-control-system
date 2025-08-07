@@ -61,35 +61,6 @@ A modern React TypeScript frontend for the Identity and Access Management (IAM) 
 - **React Router** - Client-side routing
 - **Axios** - HTTP client for API calls
 
-## Project Structure
-
-```
-src/
-├── components/          # Reusable UI components
-│   ├── Layout.tsx      # Main application layout
-│   ├── Modal.tsx       # Modal component
-│   ├── LoadingSpinner.tsx
-│   └── ProtectedRoute.tsx
-├── contexts/           # React contexts
-│   └── AuthContext.tsx # Authentication context
-├── hooks/              # Custom React hooks
-├── pages/              # Page components
-│   ├── Login.tsx
-│   ├── Register.tsx
-│   ├── Dashboard.tsx
-│   ├── Users.tsx
-│   ├── Groups.tsx
-│   ├── Roles.tsx
-│   ├── Modules.tsx
-│   └── Permissions.tsx
-├── services/           # API services
-│   └── api.ts         # API client and endpoints
-├── types/              # TypeScript type definitions
-│   └── index.ts
-├── utils/              # Utility functions
-└── App.tsx            # Main application component
-```
-
 ## Getting Started
 
 ### Prerequisites

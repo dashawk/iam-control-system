@@ -1,7 +1,21 @@
 import express from 'express'
-import { getAllRoles, getRoleById, createRole, updateRole, deleteRole, assignRolesToGroup } from '../controllers/roleController.js'
-import { assignPermissionsToRole } from '../controllers/permissionController.js'
-import { validateCreateRole, validateUpdateRole, validateAssignRoleToGroup, validateAssignPermissionToRole, validateId, validatePagination } from '../middleware/validation.js'
+import {
+  getAllRoles,
+  getRoleById,
+  createRole,
+  updateRole,
+  deleteRole,
+  assignRolesToGroup
+} from '../controllers/roleController.js'
+import { assignPermissionsToRole, removePermissionFromRole } from '../controllers/permissionController.js'
+import {
+  validateCreateRole,
+  validateUpdateRole,
+  validateAssignRoleToGroup,
+  validateAssignPermissionToRole,
+  validateId,
+  validatePagination
+} from '../middleware/validation.js'
 import { authenticateToken } from '../middleware/auth.js'
 
 const router = express.Router()
@@ -26,5 +40,8 @@ router.delete('/:id', validateId, deleteRole)
 
 // POST /api/roles/:id/permissions - Assign permissions to role
 router.post('/:id/permissions', validateId, validateAssignPermissionToRole, assignPermissionsToRole)
+
+// DELETE /api/roles/:id/permissions/:permissionId - Remove permission from role
+router.delete('/:id/permissions/:permissionId', validateId, removePermissionFromRole)
 
 export default router

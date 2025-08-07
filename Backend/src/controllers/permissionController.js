@@ -384,11 +384,81 @@ const assignPermissionsToRole = async (req, res) => {
   }
 }
 
+const removePermissionFromRole = async (req, res) => {
+  try {
+    const { id: roleId, permissionId } = req.params
+
+    // Check if role exists
+    const role = await prisma.role.findUnique({
+      where: { id: roleId, isActive: true }
+    })
+
+    if (!role) {
+      return res.status(404).json({
+        success: false,
+        message: 'Role not found'
+      })
+    }
+
+    // Check if permission exists
+    const permission = await prisma.permission.findUnique({
+      where: { id: permissionId, isActive: true }
+    })
+
+    if (!permission) {
+      return res.status(404).json({
+        success: false,
+        message: 'Permission not found'
+      })
+    }
+
+    // Check if assignment exists
+    const assignment = await prisma.rolePermission.findUnique({
+      where: {
+        roleId_permissionId: {
+          roleId,
+          permissionId
+        }
+      }
+    })
+
+    if (!assignment) {
+      return res.status(404).json({
+        success: false,
+        message: 'Permission is not assigned to this role'
+      })
+    }
+
+    // Remove assignment
+    await prisma.rolePermission.delete({
+      where: {
+        roleId_permissionId: {
+          roleId,
+          permissionId
+        }
+      }
+    })
+
+    res.json({
+      success: true,
+      message: 'Permission removed from role successfully'
+    })
+  } catch (error) {
+    console.error('Remove permission from role error:', error)
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    })
+  }
+}
+
 export {
   getAllPermissions,
   getPermissionById,
   createPermission,
   updatePermission,
   deletePermission,
-  assignPermissionsToRole
+  assignPermissionsToRole,
+  removePermissionFromRole
 }
